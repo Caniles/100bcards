@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5GJG6JM5"></script>
+
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -1246,22 +1246,34 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
 .shared-dock .entry.selected .entry-icon{color:#ffd77e;transform:translateY(1px)}
 .shared-dock .entry.selected>span:last-child{transform:translateY(1px)}
 .shared-dock .entry.selected:before,.shared-dock .entry.selected+.entry:before{opacity:0}
-.shared-dock .home-foot{grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:8px 0 max(12px,env(safe-area-inset-bottom));width:100%}
+.shared-dock .home-foot{grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px;padding:8px 0 max(12px,env(safe-area-inset-bottom));width:100%}
 .shared-dock .home-foot .counter{justify-self:center;text-align:center;min-width:0;white-space:normal;line-height:1.25;font-size:11px;letter-spacing:.04em;overflow-wrap:anywhere}
 .shared-dock .home-foot .foot-left{gap:6px}
 .shared-dock .lang-button,.shared-dock .about-button{display:inline-flex;visibility:visible;touch-action:manipulation}
-.shared-dock .gift-button{grid-column:3;grid-row:1;justify-self:end;max-width:none;gap:4px;padding:0 8px 0 6px;color:var(--muted,#7a7066)}
+.shared-dock .gift-button{grid-column:4;grid-row:1;justify-self:end;max-width:none;gap:4px;padding:0 8px 0 6px;color:var(--muted,#7a7066)}
 .shared-dock .gift-button .gift-color-icon{display:flex;flex:none;align-items:center}
 .shared-dock .gift-button svg{width:18px;height:18px}
 .shared-dock .gift-button>*{pointer-events:none}
 .shared-dock .gift-button[hidden]{display:none!important}
 @media(max-width:360px){.shared-dock .home-foot{gap:3px}.shared-dock .home-foot .foot-left{gap:4px}.shared-dock .lang-button:not(.gift-button){max-width:84px}.shared-dock .gift-button{padding:0 6px 0 4px;font-size:11px}.shared-dock .entry{gap:3px;padding:0 3px}.shared-dock .entry-icon,.shared-dock .entry-icon svg{width:18px;height:18px}}
 
+
+/* Keep all four footer groups in distinct grid cells. */
+.shared-dock .home-foot .foot-left{grid-column:1;grid-row:1}
+.shared-dock .home-foot .counter{grid-column:2;grid-row:1}
+.shared-dock #backupButton{grid-column:3;grid-row:1;justify-self:end;padding:0 8px}
+
+.batch-stop{position:fixed;left:50%;right:auto;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10000;min-height:44px;margin:0;max-width:calc(100vw - 32px);box-shadow:0 3px 16px #0004}
+.batch-stop:active{transform:translateX(-50%) scale(.96)}
+body[data-screen="home"] .batch-stop{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;z-index:auto;align-self:center;margin:0 0 9px;max-width:min(100%,19rem)}
+body[data-screen="home"] .batch-stop:active{transform:scale(.96)}
+.batch-stop[hidden]{display:none!important}
 </style>
 
 <link rel="canonical" href="https://100bcards.com/">
 </head>
 <body>
+<button type="button" id="batchStopButton" class="base-batch batch-stop" hidden>中止连抽</button>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <div class="ur-rays" id="rays" aria-hidden="true"><i></i></div>
@@ -1319,7 +1331,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
         </button>
       </div>
     </div>
-    <button type="button" class="base-batch" id="baseBatchButton" hidden>基础包连抽</button>
+    <button type="button" class="base-batch" id="baseBatchButton" hidden>连抽</button>
     <div class="tray-wrap" id="trayWrap" hidden><div class="tray-shell"><div class="tray" id="tray" role="list" aria-label="我的卡包"></div></div></div>
   </section>
   <section class="result" id="resultView" hidden aria-label="抽到的人生档案">
@@ -1361,7 +1373,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
       <button type="button" class="entry" id="trophyButton"><span class="entry-icon" data-entry="trophy"></span><span>奖杯</span></button>
       <button type="button" class="entry" id="marketButton"><span class="entry-icon" data-entry="market"></span><span>市场</span></button>
     </nav>
-    <div class="home-foot"><div class="foot-left"><button type="button" class="about-button" id="aboutButton" aria-label="About"></button><button type="button" class="lang-button" id="langButton" aria-label="语言"></button></div><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
+    <div class="home-foot"><div class="foot-left"><button type="button" class="about-button" id="aboutButton" aria-label="About"></button><button type="button" class="lang-button" id="langButton" aria-label="语言"></button></div><button type="button" class="lang-button" id="backupButton" aria-label="存档">存档</button><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
   </footer>
 </div>
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -6110,6 +6122,38 @@ const PROFILES = {
   southasiaMuslim:['穆罕默德/阿里/艾哈迈德/伊姆兰/法鲁克/哈米德/拉希德/阿卜杜勒/卡里姆/努尔/扎法尔/阿米尔/赛义德/伊尔凡/纳维德/塔里克/哈桑/乌斯曼','法蒂玛/艾莎/赛玛/纳斯琳/拉齐娅/沙巴娜/鲁克萨娜/萨尔玛/扎希达/马丽娅姆/努斯拉特/塔斯林/菲尔多斯/希琳/纳迪娅/萨迪娅','汗/阿里/谢赫/乔杜里/拉希德/侯赛因/马利克/艾哈迈德/拉赫曼/卡齐/米尔扎/巴特/布托/伊斯兰/卡比尔/阿夫里迪','drape','农人/织工/陶工/牧人/香料商贩/铁匠/船夫/裁缝'],
   ocean:['塔内/拉基/马努/塔瓦/特阿里基/马伊/塔维/库佩','莫阿娜/特阿罗哈/阿罗哈/玛拉玛/阿塔/海妮/蕾阿/玛纳','南风/海鸟/白浪/繁星','woven','捕鱼人/采集者/编席人/独木舟匠/种植者'],
 };
+// Small compatible name sets for political cultures missing from the original library.
+Object.assign(PROFILES,{
+ mongol:['巴图/铁木儿/也孙/阿鲁台/合撒儿/札木合','孛儿帖/忽兰/也遂/满都海','蒙古/草原','cap','牧人/皮匠/驭马人/织工'],
+ roman:['盖乌斯/马库斯/提图斯/卢基乌斯/普布利乌斯/昆图斯','尤利娅/奥克塔维娅/莉维娅/瓦莱里娅/科尔内利娅','瓦莱里乌斯/弗拉维乌斯/科尔内利乌斯/尤利乌斯','roman','农人/陶工/船员/石匠'],
+ hebrew:['大卫/约瑟夫/摩西/以撒/亚伯拉罕/雅各/撒母耳/以利亚','萨拉/利百加/拉结/利亚/米利暗/哈拿','科恩/列维/米兹拉希','wrap','农人/木匠/织工/牧人'],
+ polish:['扬/彼得/斯坦尼斯瓦夫/卡齐米日/沃伊切赫/雅库布/米哈乌','安娜/雅德维加/卡塔日娜/玛丽亚/佐菲娅/阿格涅什卡','科瓦尔斯基/诺瓦克/维希涅夫斯基/武伊奇克/卡明斯基','cap','农人/磨坊工/木匠/织工'],
+ scandinavian:['埃里克/哈拉尔/奥拉夫/克努特/斯温/比约恩/安德斯/拉尔斯','英格丽/阿斯特丽/西格丽/古德伦/希尔达/安娜','安德松/约翰松/尼尔松/拉尔松/汉森/尼尔森','cap','农人/渔民/船匠/织工']
+});
+Object.assign(NL_TOK,{
+ mongol:{'巴图':'Batu','铁木儿':'Temur','也孙':'Yesun','阿鲁台':'Arugtai','合撒儿':'Qasar','札木合':'Jamukha','孛儿帖':'Borte','忽兰':'Khulan','也遂':'Yesui','满都海':'Mandukhai'},
+ roman:{'盖乌斯':'Gaius','马库斯':'Marcus','提图斯':'Titus','卢基乌斯':'Lucius','普布利乌斯':'Publius','昆图斯':'Quintus','尤利娅':'Julia','奥克塔维娅':'Octavia','莉维娅':'Livia','瓦莱里娅':'Valeria','科尔内利娅':'Cornelia','瓦莱里乌斯':'Valerius','弗拉维乌斯':'Flavius','科尔内利乌斯':'Cornelius','尤利乌斯':'Julius'},
+ hebrew:{'大卫':'David','约瑟夫':'Yosef','摩西':'Moshe','以撒':'Yitzhak','亚伯拉罕':'Avraham','雅各':'Yaakov','撒母耳':'Shmuel','以利亚':'Eliyahu','萨拉':'Sarah','利百加':'Rivka','拉结':'Rachel','利亚':'Leah','米利暗':'Miriam','哈拿':'Hannah','科恩':'Cohen','列维':'Levi','米兹拉希':'Mizrahi'},
+ polish:{'扬':'Jan','彼得':'Piotr','斯坦尼斯瓦夫':'Stanislaw','卡齐米日':'Kazimierz','沃伊切赫':'Wojciech','雅库布':'Jakub','米哈乌':'Michal','安娜':'Anna','雅德维加':'Jadwiga','卡塔日娜':'Katarzyna','玛丽亚':'Maria','佐菲娅':'Zofia','阿格涅什卡':'Agnieszka','科瓦尔斯基':'Kowalski','科瓦尔斯卡':'Kowalska','诺瓦克':'Nowak','维希涅夫斯基':'Wisniewski','维希涅夫斯卡':'Wisniewska','武伊奇克':'Wojcik','卡明斯基':'Kaminski','卡明斯卡':'Kaminska'},
+ scandinavian:{'埃里克':'Erik','哈拉尔':'Harald','奥拉夫':'Olaf','克努特':'Knut','斯温':'Sven','比约恩':'Bjorn','安德斯':'Anders','拉尔斯':'Lars','英格丽':'Ingrid','阿斯特丽':'Astrid','西格丽':'Sigrid','古德伦':'Gudrun','希尔达':'Hilda','安娜':'Anna','安德松':'Andersson','约翰松':'Johansson','尼尔松':'Nilsson','拉尔松':'Larsson','汉森':'Hansen','尼尔森':'Nielsen'}
+});
+Object.assign(PROFILES,{
+ kazakh:['阿布莱/叶尔梅克/努尔兰/阿斯卡尔/叶尔兰/塞里克','阿依古丽/古丽娜尔/阿依努尔/迪娜拉/玛迪娜','萨尔森诺夫/努尔佩伊索夫/艾哈迈托夫','cap','牧人/农人/教师/工人'],
+ georgian:['吉奥尔吉/大卫/伊拉克利/列万/尼卡','妮诺/塔玛尔/玛丽亚姆/凯特万/娜娜','别里泽/卡帕纳泽/格拉什维利','cap','农人/织工/木匠/教师'],
+ armenian:['阿拉姆/提格兰/瓦尔丹/海克/阿尔塔什','阿娜希特/玛丽亚姆/阿妮/西拉努什','彼得罗相/萨尔基相/格里戈里相','cap','农人/织工/木匠/教师'],
+ khmer:['达拉/索克/维杰/万纳/桑南','索菲娅/索菲/占达/斯雷莫姆/玛莉卡','索克/金/森/恒/春','drape','稻农/渔民/织工/木匠'],
+ burmese:['觉温/登昂/温敏/吞梭/昂觉','钦梅/梅绮/艾艾/琴琴/吞达','温/登/昂/敏','drape','稻农/渔民/织工/木匠'],
+ lao:['坎/通/本/颂/赛/坎蓬','占帕/坎拉/坎蓬/马尼/通达','西苏潘/冯维汉/西潘敦','drape','稻农/渔民/织工/木匠']
+});
+Object.assign(NL_TOK,{
+ kazakh:{'阿布莱':'Abylai','叶尔梅克':'Yermek','努尔兰':'Nurlan','阿斯卡尔':'Askar','叶尔兰':'Yerlan','塞里克':'Serik','阿依古丽':'Aigul','古丽娜尔':'Gulnar','阿依努尔':'Ainur','迪娜拉':'Dinara','玛迪娜':'Madina','萨尔森诺夫':'Sarsenov','努尔佩伊索夫':'Nurpeisov','艾哈迈托夫':'Akhmetov','萨尔森诺娃':'Sarsenova','努尔佩伊索娃':'Nurpeisova','艾哈迈托娃':'Akhmetova'},
+ georgian:{'吉奥尔吉':'Giorgi','大卫':'Davit','伊拉克利':'Irakli','列万':'Levan','尼卡':'Nika','妮诺':'Nino','塔玛尔':'Tamar','玛丽亚姆':'Mariam','凯特万':'Ketevan','娜娜':'Nana','别里泽':'Beridze','卡帕纳泽':'Kapanadze','格拉什维利':'Gelashvili'},
+ armenian:{'阿拉姆':'Aram','提格兰':'Tigran','瓦尔丹':'Vardan','海克':'Hayk','阿尔塔什':'Artash','阿娜希特':'Anahit','玛丽亚姆':'Mariam','阿妮':'Ani','西拉努什':'Siranush','彼得罗相':'Petrosyan','萨尔基相':'Sargsyan','格里戈里相':'Grigoryan'},
+ khmer:{'达拉':'Dara','索克':'Sok','维杰':'Vichea','万纳':'Vanna','桑南':'Samnang','索菲娅':'Sophea','索菲':'Sophy','占达':'Chenda','斯雷莫姆':'Srey Mom','玛莉卡':'Mallika','金':'Kim','森':'Seng','恒':'Heng','春':'Chhun'},
+ burmese:{'觉温':'Kyaw Win','登昂':'Thein Aung','温敏':'Win Myint','吞梭':'Tun Zaw','昂觉':'Aung Kyaw','钦梅':'Khin May','梅绮':'May Kyi','艾艾':'Aye Aye','琴琴':'Khin Khin','吞达':'Thanda'},
+ lao:{'坎':'Kham','通':'Thong','本':'Boun','颂':'Som','赛':'Xay','坎蓬':'Khampheng','占帕':'Champa','坎拉':'Khamla','马尼':'Mani','通达':'Thongda','西苏潘':'Sisouphan','冯维汉':'Phomvihane','西潘敦':'Siphandone'}
+});
+
 const NAME_ADDITIONS=new Map(`japan|健太/健一/修一/清志/清太/庄吉/寅吉/定次郎/茂吉/源助/友吉/正夫/宏/信夫/一平/直人/洋介/诚/稔/义男/武志/仁/浩二/春夫/雅人/胜次/光男/吉郎/嘉一/文太/宗吉/新太/庄助/次平/长吉/银次|千代子/富美/登美/房子/节子/八重/阿竹/静江/鹤子/绫子/咲/时江/芳子/千春/初江/美代/清/百合/早苗/惠/信子/秋子/冬子/阿绢/阿染/阿雪/阿鹭/阿藤/阿常/阿绫/阿叶/阿鹤|铃木/渡边/伊藤/中村/斋藤/山田/佐佐木/山口/松本/木村/林/清水/山崎/森/阿部/池田/桥本/石川/前田/藤田/冈田/长谷川/村上/近藤/坂本/远藤/青木/藤井/西村/福田/太田/三浦/竹内/中岛/小川/高田/宫本/平野/星野/黑田/东野/山下/岛田/水野/小野/大野
 india|阿肖克/维克拉姆/钱德拉/帕万/阿尔琼/卡兰/拉詹/苏里亚/拉梅什/马赫什/克里希纳/维奈/贾亚/巴斯卡尔/拉古/莫汉/卡皮尔/纳文/尼拉杰/桑贾伊/拉凯什/巴拉特/萨钦/西达尔特/普拉卡什/希夫/纳拉扬/格文德/达摩达尔/帕塔布|萨维特丽/阿努帕玛/迪帕/吉塔/塔拉/安贾莉/妮莎/罗希妮/苏妮塔/阿尔蒂/帕尔瓦蒂/迦耶特丽/拉迪卡/拉丽塔/乌莎/雷努卡/萨罗贾/拉克希米/尼鲁帕玛/卡吉尔/纳莉妮/桑吉塔/普莉娅/科马尔/马杜/蒂普蒂/普娜姆/希玛/沙希/阿帕尔娜|辛格/普拉萨德/班纳吉/穆克吉/查特吉/博斯/罗伊/戈什/乔杜里/德赛/帕特尔/梅塔/沙阿/乔希/奈尔/雷迪/拉纳/萨克塞纳/提瓦里/潘迪/特里帕蒂/萨哈/瓦尔马/阿加瓦尔/索尼/达万/杜贝/钱德拉/帕尔/巴特/比斯瓦斯/巴苏/戈帕尔/米什拉
 tamil|拉曼/苏布拉马尼/卡尔提克/森蒂尔/阿拉甘/穆鲁甘/卡蒂雷桑/维韦克/阿南坦/马尼/戈文丹/坦加拉杰/阿里武/乌达亚/巴拉/阿肖甘/伊兰科/阿拉温丹/佩鲁马尔/维拉萨米|阿比拉米/安达尔/帕瓦伊/玛杜米塔/伊妮雅/库穆达/莉拉/卡纳吉/泰纳莫莉/玛尼梅加莱/莫莉/瓦迪武/罗哈妮/扬妮/赛尔瓦妮/穆迪拉西/阿穆塔/维贾亚/帕瓦娜/普妮塔|拉曼/塞尔万/穆鲁甘/纳塔拉詹/拉詹/苏布拉马尼/维拉潘/萨米纳坦/甘地桑/坦加韦尔/马尼卡姆/桑卡兰/钱德兰/瓦苏德万/帕拉尼萨米/拉贾戈帕尔/帕提班/帕拉尼阿潘
@@ -6178,21 +6222,19 @@ const calendar = year => year < 1 ? `公元前${1-year}年` : `公元${year}年`
 function nationalProfile(profile,region,year,extra){
   const {key,place}=profile,x=extra();
   if(key==='early')return region==='东非'&&year>=1000?{key:'eastafrica',place}:profile;
-  if(region==='东亚'&&key.startsWith('china')&&year>-300&&x<.055)return {key:'korea',place:'朝鲜半岛'};
   if(key==='europe'){
     if(place==='不列颠群岛')return {key:'british',place};
     if(place==='伊比利亚半岛')return {key:'iberian',place};
-    if(place==='东欧平原')return {key:'russian',place};
-    if(x<.22)return {key:'italian',place:'意大利半岛'};
-    if(x<.46)return {key:'french',place:'法兰西'};
+    if(place==='意大利半岛')return {key:'italian',place};
+    if(place==='法兰西')return {key:'french',place};
     return profile;
   }
   if(key==='spanish'&&place==='南美大西洋沿岸')return {key:'brazil',place};
-  if(key==='west'&&year>=1100&&x<.3)return {key:'turkish',place:'安纳托利亚'};
+  if(key==='west'&&place==='安纳托利亚'&&year>=1100)return {key:'turkish',place};
   if((key==='southeast'||key==='indoModern')&&year>=900){
-    if(place==='中南半岛')return {key:'vietnam',place};
-    if(place==='湄公河流域')return {key:'thai',place};
-    if(year>=1600&&x<.4)return {key:'filipino',place:'菲律宾群岛'};
+    if(place==='越南北部')return {key:'vietnam',place};
+    if(place==='湄南河流域')return {key:'thai',place};
+    if(place==='菲律宾群岛'&&year>=1600)return {key:'filipino',place};
   }
   if(key==='india'&&year>=1200&&x<.32)return {key:'southasiaMuslim',place};
   return profile;
@@ -6201,7 +6243,7 @@ function culturalProfile(region, year, rng){
   if(year < -3199) return {key:'early', place:region};
   switch(region){
     case '东亚': {
-      if(year > 600 && rng() < .09) return {key:'japan',place:'日本列岛'};
+      if(year > -300 && rng() < .09) return {key:'japan',place:'日本列岛'};
       const key = year < 500 ? 'chinaEarly' : year < 1949 ? 'chinaImperial' : 'chinaModern';
       return {key, place:pick(tokens('黄河流域/长江流域/关中/江淮/川盆地/珠江流域'),rng).replace('川盆地','四川盆地')};
     }
@@ -6214,44 +6256,151 @@ function culturalProfile(region, year, rng){
       if(year >= -750 && rng()<.28) return {key:year<650?'iran':'persian',place:'伊朗高原'};
       if(year < -200) return {key:'westAncient',place:'两河流域'};
       if(year < 650) return rng()<.42?{key:'iran',place:'两河流域'}:{key:'mediterranean',place:pick(tokens('安纳托利亚/黎凡特'),rng)};
-      return {key:'west',place:pick(tokens('两河流域/阿拉伯半岛/黎凡特'),rng)};
+      return {key:'west',place:pick(tokens('两河流域/阿拉伯半岛/黎凡特/安纳托利亚'),rng)};
     }
-    case '欧洲': return {key:year < -900 ? 'early' : year < 500 ? 'mediterranean' : 'europe',place:pick(year < 500 ? tokens('地中海北岸/巴尔干半岛/意大利半岛') : tokens('莱茵河流域/伊比利亚半岛/中欧平原/多瑙河流域/不列颠群岛/东欧平原'),rng)};
+    case '欧洲': return {key:year < -900 ? 'early' : year < 500 ? 'mediterranean' : 'europe',place:pick(year < 500 ? tokens('地中海北岸/巴尔干半岛/意大利半岛') : tokens('莱茵河流域/伊比利亚半岛/中欧平原/多瑙河流域/不列颠群岛/东欧平原/意大利半岛/法兰西'),rng)};
     case '北非': return {key:year < -3100 ? 'early' : year < -300 ? 'egypt' : year < 640 ? 'nileLate' : 'west',place:year < 640 ? '尼罗河流域' : pick(tokens('尼罗河流域/马格里布'),rng)};
     case '东非': return year > 950 && rng()<.32 ? {key:'swahili',place:'东非沿岸'} : {key:'early',place:pick(tokens('东非大湖区/东非高原'),rng)};
     case '西非': return {key:year < 300 ? 'early' : 'africa',place:pick(tokens('尼日尔河流域/西非草原/几内亚湾沿岸'),rng)};
-    case '东南亚': return {key:year < 500 ? 'early' : year < 1940 ? 'southeast' : 'indoModern',place:pick(tokens('中南半岛/湄公河流域/马来群岛'),rng)};
+    case '东南亚': return {key:year < 500 ? 'early' : year < 1940 ? 'southeast' : 'indoModern',place:pick(tokens('越南北部/湄南河流域/中南半岛/马来群岛/菲律宾群岛'),rng)};
     case '美洲': {
       if(year < -1500) return {key:'early',place:pick(tokens('中美洲/安第斯山地/北美大陆'),rng)};
       if(year < 1500) return rng()<.54 ? {key:'americaEarly',place:year < 1300 ? '中美洲' : '墨西哥高原'} : {key:'andes',place:'安第斯山地'};
+      if(rng()<(year<1600?.85:year<1800?.55:.18))return rng()<.54?{key:'americaEarly',place:'墨西哥高原'}:{key:'andes',place:'安第斯山地'};
       if(year < 1620 || rng()<.74) return {key:'spanish',place:pick(tokens('墨西哥高原/中美洲/加勒比海沿岸/安第斯山地/南美大西洋沿岸'),rng)};
       return {key:'north',place:pick(tokens('北美东岸/北美内陆/北美西岸'),rng)};
     }
     default: return {key:year < 1000 ? 'early' : year < 1800 || rng()<.46 ? 'ocean' : 'north',place:year < 1000 ? '大洋洲' : pick(tokens('澳洲东岸/波利尼西亚群岛/南太平洋沿岸'),rng)};
   }
 }
-function profileName(profile,female,year,rng,id){return registerLatinName(profileNameBase(profile,female,year,rng,id),profile.key);}
-function profileNameBase(profile,female,year,rng,id){
-  const key=profile.key;
-  const [male,woman,family]=NAME_POOLS[key],givenPool=female?woman:male;
-  // Keep the same birth and lifespan random sequence as existing character IDs.
-  const given=pick(givenPool,rng),suffix=pick(family,rng);
-  const variant=randomFor(id,0x3c3ae271);
-  if(key.startsWith('china')||key==='korea'||key==='vietnam')return suffix+given;
-  if(key==='russian'&&female)return given+'·'+(suffix.endsWith('夫')?suffix.slice(0,-1)+'娃':suffix);
-  if(key==='japan')return year<1875&&rng()<.8?given+'·'+suffix:suffix+given;
-  if(key==='early'){
-    const informal=year>=-3199||rng()<.55;
-    return informal&&variant()<.08?given:suffix+'·'+given;
+const ERA_NAME_RULES={
+ japan:[
+  [1185,'太郎/次郎/三郎/豊丸/若丸/犬丸/石丸','阿梅/阿松/阿菊/千代/阿花',''],
+  [1603,'太郎/次郎/三郎/四郎/五郎/新三郎/彦三郎/源太','阿梅/阿松/阿菊/千代/阿花/阿竹',''],
+  [1875,'太郎/次郎/新吉/定吉/庄吉/源助/茂吉/清次/庄助/长吉','阿梅/阿松/阿菊/阿竹/阿绢/阿染/阿雪/千代',''],
+  [1945,'健一/清志/正夫/信夫/义男/武志/春夫/光男/稔','千代子/富美/房子/节子/静江/鹤子/芳子/美代','*'],
+  [1980,'健一/修一/宏/浩二/诚/直人/洋介/稔','惠/信子/秋子/早苗/百合/千春','*'],
+  [Infinity,'健太/直人/洋介/诚/雅人/一平/浩二','咲/千春/惠/百合/早苗/铃','*']
+ ],
+ chinaEarly:[
+  [-220,'昌/羽/成/武/启/丰/吉/安/季/平','兰/桑/婉/宁/辛/芷','*'],
+  [500,'安/平/成/武/吉/昌/丰/明/兴/荣/德/义','兰/梅/英/玉/芳/秀/宁/婉','*']
+ ],
+ chinaImperial:[
+  [960,'明/安/平/德/义/文/庆/元和/景文/伯安','阿莲/阿梅/玉娘/静娘/月娥/春桃','*'],
+  [1912,'明远/庆安/伯安/德明/仲平/守义/存善/如松/彦青','阿莲/素月/玉娘/静娘/春桃/荷香/阿梅/云英/翠珠','*'],
+  [1949,'明远/德明/志远/永安/志成/海平/景文','晓梅/丽华/秋萍/文静/慧珍/素月/云英','*']
+ ],
+ chinaModern:[
+  [1980,'建国/伟民/立新/志成/海平/永安/志远','晓梅/丽华/秋萍/慧珍/佳敏/文静','*'],
+  [2000,'志远/浩然/文泽/明宇/海平/嘉乐/永安','晓梅/佳怡/欣悦/文静/佳敏/思宁','*'],
+  [Infinity,'子航/文泽/明宇/浩然/嘉乐/志远/永安','雨桐/佳怡/欣悦/子涵/雨薇/思宁/文静','*']
+ ]
+};
+// Compact cultural rules. Cutoffs describe this game's sampling bands, not the
+// first/last attestation of every name. Unknown historical detail is not invented.
+// mode: single, familyFirst, familyLast, patronymic, russian, roman.
+const CULTURAL_NAME_RULES={
+ early:{mode:'single',note:'Unattested prehistoric names are fictional identifiers.'},
+ chinaEarly:{mode:'familyFirst'},chinaImperial:{mode:'familyFirst'},chinaModern:{mode:'familyFirst'},japan:{mode:'familyFirst'},
+ india:{mode:'familyLast',familySince:1800,oldMale:'阿南达/南达/阿迪蒂亚/维贾亚/德瓦/维什努',oldFemale:'乌玛/卡玛拉/西塔/帕德玛',cut:1500},
+ tamil:{mode:'patronymic',oldMale:'坎南/马兰/维兰/库马兰/穆图',oldFemale:'瓦莉/卡妮/阿穆达/蓬妮',cut:1800},
+ indoModern:{mode:'single',oldMale:'达尔马/阿迪/巴尤/维贾亚',oldFemale:'蒂薇/斯丽/阿尤/拉妮',cut:1500},
+ southeast:{mode:'single',oldMale:'达尔马/阿南/苏拉/詹达/维拉',oldFemale:'斯丽/蒂薇/达拉/占塔/玛雅',cut:1800},
+ iran:{mode:'single',oldMale:'米赫尔达特/瓦尔丹/法尔哈德',oldFemale:'阿娜希塔/阿扎德/米特拉',cut:-224},
+ persian:{mode:'familyLast',familySince:1925,oldMale:'礼萨/侯赛因/阿巴斯/巴赫拉姆/哈米德/法尔哈德/纳赛尔',oldFemale:'设林/蕾拉/玛丽亚姆/萨拉/尼卢法尔',cut:1800},
+ swahili:{mode:'patronymic',oldMale:'哈桑/贾法尔/卡西姆/朱马/阿里',oldFemale:'阿米娜/莱拉/扎伊娜布/哈利玛/玛丽亚姆/法蒂玛',cut:1800},
+ nileLate:{mode:'single',oldMale:'塞拉皮翁/赫拉克利德斯/托勒迈奥斯/哈里波克拉特斯/伊西多罗斯',oldFemale:'赫拉伊斯/塔伊斯/克莱娅/贝勒尼基/菲罗忒拉',cut:300},
+ westAncient:{mode:'single',oldMale:'纳布·伊丁/伊鲁姆/伊丁/伊什梅',oldFemale:'阿玛特/贝拉特/阿雅/塔巴妮',cut:Infinity},
+ west:{mode:'arabic',oldMale:'哈桑/奥马尔/优素福/伊斯梅尔/哈立德/阿里/萨利姆/易卜拉欣/穆萨/卡里姆/艾哈迈德',oldFemale:'法蒂玛/莱拉/玛丽亚姆/扎伊娜布/阿伊莎/阿米娜/萨尔玛/哈迪贾',cut:1800},
+ mediterranean:{mode:'single'},
+ europe:{mode:'familyLast',familySince:1500,oldMale:'马丁/彼得/约翰/雅各布/亨利/保罗',oldFemale:'安娜/伊丽莎白/阿格妮丝/玛格丽特/玛尔塔/玛丽',cut:1600},
+ egypt:{mode:'single',oldMale:'阿蒙摩斯/霍里/帕内赫西/帕赫里/哈伊/纳赫特/门图',oldFemale:'梅丽特/穆特梅里/亨努特/伊西特/塔赫内特/奈杰梅特',cut:Infinity},
+ africa:{mode:'single'},americaEarly:{mode:'single'},andes:{mode:'single'},
+ spanish:{mode:'hispanic',oldMale:'米格尔/胡安/迭戈/何塞/塞巴斯蒂安/路易斯',oldFemale:'玛利亚/伊内斯/安娜/克拉拉/露西亚/卡门',cut:1900},
+ north:{mode:'familyLast',oldMale:'詹姆斯/威廉/丹尼尔/托马斯/本杰明/约瑟夫/马修',oldFemale:'玛格丽特/露丝/伊丽莎白/玛丽/安娜',cut:1900},
+ korea:{mode:'familyFirst',familySince:1500,oldMale:'石甫/大成/德守/斗植/万石/甲石/顺吉/成万',oldFemale:'顺伊/粉伊/末顺/福姬/玉顺',cut:1900},
+ eastafrica:{mode:'patronymic'},
+ turkish:{mode:'familyLast',familySince:1935,oldMale:'穆斯塔法/艾哈迈德/穆罕默德/哈桑/奥斯曼/厄梅尔/塞利姆/伊布拉欣/穆拉特/巴伊拉姆',oldFemale:'艾谢/法特玛/哈蒂杰/埃米内/泽伊内普',cut:1900},
+ russian:{mode:'russian',familySince:1861,oldMale:'伊万/德米特里/米哈伊尔/尼古拉/安德烈/瓦西里/彼得/亚历山大/格里高利/费奥多尔',oldFemale:'奥尔加/安娜/玛丽亚/叶卡捷琳娜/阿克西尼娅',cut:1900},
+ british:{mode:'familyLast',familySince:1500,oldMale:'约翰/威廉/托马斯/詹姆斯/亨利/理查德/爱德华/罗伯特/沃尔特/休/杰弗里',oldFemale:'玛丽/伊丽莎白/安妮/简/玛格丽特/凯瑟琳/艾丽丝/埃莉诺',cut:1700},
+ iberian:{mode:'hispanic',familySince:1500,oldMale:'胡安/安东尼奥/佩德罗/迭戈/费尔南多/阿隆索/罗德里戈',oldFemale:'玛丽亚/伊莎贝尔/安娜/胡安娜/伊内斯/卡塔利娜/特蕾莎',cut:1600},
+ italian:{mode:'familyLast',familySince:1500,oldMale:'乔瓦尼/安东尼奥/马可/彼得罗/保罗/洛伦佐/安德烈亚/马泰奥/朱利奥',oldFemale:'玛丽亚/卢恰/罗莎/安娜/埃莱奥诺拉/比安卡/卡特琳娜/伊莎贝拉',cut:1700},
+ french:{mode:'familyLast',familySince:1500,oldMale:'让/皮埃尔/路易/菲利普/雅克/亨利/纪尧姆/尼古拉/埃蒂安',oldFemale:'玛丽/让娜/凯瑟琳/伊莎贝尔/玛格丽特/安托瓦内特/克莱尔/玛蒂尔德',cut:1700},
+ brazil:{mode:'familyLast',oldMale:'若昂/若泽/安东尼奥/弗朗西斯科/保罗/佩德罗/曼努埃尔',oldFemale:'玛丽亚/安娜/弗朗西斯卡/安东尼娅/罗莎',cut:1900},
+ vietnam:{mode:'familyFirst',oldMale:'文安/文明/德寿/文才/世荣/克孝/友福',oldFemale:'氏兰/氏梅/氏香/氏和/氏莲/氏燕/氏翠/氏玄',cut:1900},
+ thai:{mode:'familyLast',familySince:1913,oldMale:'阿南/通猜/通/威猜',oldFemale:'素达/金达/玛莉/素丽',cut:1900},
+ filipino:{mode:'familyLast',familySince:1850,oldMale:'何塞/胡安/马里亚诺/安德烈斯/安东尼奥/曼努埃尔/弗朗西斯科/维森特',oldFemale:'玛丽亚/罗莎/卡门/安娜/弗朗西斯卡',cut:1900},
+ southasiaMuslim:{mode:'familyLast',familySince:1800,oldMale:'穆罕默德/阿里/艾哈迈德/哈米德/拉希德/卡里姆/努尔/赛义德/哈桑/乌斯曼',oldFemale:'法蒂玛/艾莎/拉齐娅/萨尔玛/马丽娅姆/努斯拉特/菲尔多斯/希琳',cut:1800},
+ ocean:{mode:'single'}
+};
+Object.assign(CULTURAL_NAME_RULES,{
+ mongol:{mode:'single'},roman:{mode:'familyLast'},hebrew:{mode:'familyLast',familySince:1800},polish:{mode:'polish',familySince:1500},scandinavian:{mode:'familyLast',familySince:1800},kazakh:{mode:'russian',familySince:1900},georgian:{mode:'familyLast',familySince:1400},armenian:{mode:'familyLast',familySince:1800},khmer:{mode:'familyFirst',familySince:1900},burmese:{mode:'single'},lao:{mode:'familyLast',familySince:1943}
+});
+function globalName(profile,female,year,id){
+  const key=profile.key,rule=CULTURAL_NAME_RULES[key];
+  if(!rule)throw Error('Missing cultural rule: '+key);
+  const rng=randomFor(id,0x61b3e127),base=PROFILES[key];
+  let male=tokens(base[0]),woman=tokens(base[1]),family=tokens(base[2]);
+  if(year>=1900){[male,woman,family]=NAME_POOLS[key];}
+  if(year<(rule.cut??1900)){
+    if(rule.oldMale)male=tokens(rule.oldMale);
+    if(rule.oldFemale)woman=tokens(rule.oldFemale);
   }
-  if(key==='west'&&year>650&&year<1860&&rng()<.57)return given+(female?'·宾特·':'·本·')+suffix.split('·').at(-1);
-  const formal=SURNAME_PROFILES.has(key)&&(year>1500||rng()<.37);
-  if(formal&&year>=1650&&['europe','spanish','north'].includes(key)&&variant()<.42){
-    const second=pick(givenPool,variant);
-    if(second!==given)return given+'·'+second+'·'+suffix;
+  const era=ERA_NAME_RULES[key]?.find(([until])=>year<until);
+  let mode=rule.mode;
+  if(era){male=tokens(era[1]);woman=tokens(era[2]);if(era[3]==='')mode='single';}
+  if(key==='mediterranean'){
+    const roman=false; // Latin names have their own culture; Greek components stay Greek.
+    if(roman){
+      male=tokens('盖乌斯/马库斯/提图斯/卢基乌斯');
+      woman=tokens('尤利娅/奥克塔维娅/莉维娅/福斯塔');
+      family=tokens('瓦莱里乌斯/弗拉维乌斯/科尔内利乌斯');mode=female?'single':'familyLast';
+    }else{male=tokens('尼坎德罗斯/腓力/狄奥尼西奥斯/克里昂');woman=tokens('菲拉/泰娅诺/墨利忒/阿瑞忒');mode='single';}
   }
-  return given+'·'+(key==='west'?suffix.split('·').at(-1):suffix);
+  if(key==='europe'){
+    const east=profile.place==='东欧平原';
+    male=tokens(east?(year<1000?'弗拉基米尔/鲍里斯':'伊万/德米特里/米哈伊尔/尼古拉/安德烈/瓦西里'):'马丁/彼得/约翰/雅各布/亨利/保罗');
+    woman=tokens(east?(year<1000?'奥尔加':'奥尔加/安娜/玛丽亚/叶卡捷琳娜'):'安娜/伊丽莎白/玛格丽特/玛尔塔/玛丽');
+    family=tokens(east?'伊万诺夫/彼得罗夫/斯米尔诺夫/索科洛夫':'米勒/施密特/贝克/费舍尔/克劳斯');
+    if(east){mode=year<1861?'single':'russian';}
+  }
+  if(key==='africa'){
+    // Do not mix Akan, Yoruba, Igbo and Manding components in one invented family.
+    const group=pick([
+      ['科菲/夸梅/科乔/夸库','阿玛/阿夸/阿杜瓦/阿贝娜'],
+      ['奥卢/阿德','阿约'],
+      ['穆萨/雅库巴','阿米娜/法图']
+    ],profile.place==='萨赫勒文化'?()=>.99:profile.place==='几内亚湾文化'?()=>.5:profile.place==='阿坎文化'?()=>0:rng);male=tokens(group[0]);woman=tokens(group[1]);
+  }
+  if(key==='eastafrica'){
+    const group=profile.place==='埃塞俄比亚高原'?0:Math.floor(rng()*3);
+    const groups=[
+      ['阿贝贝/海尔/特斯法耶/格塔丘/伊萨亚斯/约哈内斯','阿斯特/梅塞雷特/蒂鲁内什','特斯法耶/格布雷/梅科宁'],
+      ['卡马乌/姆万吉/基巴基/恩贡吉/瓦伊纳伊纳','万吉鲁/万布伊/尼亚姆布拉','卡马乌/姆万吉'],
+      ['奥蒂诺/奥乔拉/奥佩卡','阿基尼/阿特诺','奥蒂诺/奥乔拉']
+    ];male=tokens(groups[group][0]);woman=tokens(groups[group][1]);family=tokens(groups[group][2]);
+  }
+  if(key==='americaEarly'){
+    const nahua=profile.place==='墨西哥高原';
+    male=tokens(nahua?'夸乌特利/托奇特利/科阿特尔':'巴拉姆/伊察姆/基尼奇');
+    woman=tokens(nahua?'索奇特尔/米娅瓦特尔/梅茨特利':'伊什切尔/萨西尔');
+  }
+  if(key==='roman'&&female)mode='single';
+  let given=pick(female?woman:male,rng);
+  if(rule.familySince!==undefined&&year<rule.familySince)mode='single';
+  if(mode==='single')return given;
+  if(mode==='arabic')return given+'·'+(female?'宾特':'本')+'·'+pick(male,rng);
+  if(mode==='patronymic')return given+'·'+pick(key==='tamil'||key==='swahili'?male:family,rng);
+  let last=pick(family,rng);
+  if(mode==='polish'&&female&&last.endsWith('斯基'))last=last.slice(0,-2)+'斯卡';
+  if(mode==='russian'&&female)last=last.endsWith('夫')?last.slice(0,-1)+'娃':last;
+  if(mode==='familyFirst')return last+given;
+  if(mode==='hispanic'){const other=pick(family,rng);return given+'·'+last+(other!==last?'·'+other:'');}
+  return given+'·'+last;
 }
+
+function profileName(profile,female,year,rng,id){return registerLatinName(globalName(profile,female,year,id),profile.key);}
 const jobTable=text=>text.split('/').map(entry=>{const [name,weight]=entry.split('*');return [Number(weight??1),name];});
 // Weights follow the rough share of each kind of work in its period; farming dominates until late in the twentieth century.
 const MODERN_JOBS=[
@@ -6477,6 +6626,27 @@ function gompertzSurvival(years,mean){
   const c=Math.exp(-GOMPERTZ_B*(mean+GOMPERTZ_MODE_SHIFT));
   return Math.exp(-c*(Math.exp(GOMPERTZ_B*years)-Math.exp(15*GOMPERTZ_B)));
 }
+// Version 1: deterministic joint longevity model; no new stored state.
+function longevityFactors(id){
+  const index=BigInt(id-1);
+  const body=percentileOfRank(naturalRankAt(ATTRIBUTES[0],index));
+  const luck=percentileOfRank(naturalRankAt(ATTRIBUTES[5],index));
+  const health=(body-50)/50,fortune=(luck-50)/50;
+  return {risk:clamp(Math.exp(-1.35*health-1.35*fortune),.06,1.8),years:7*health+5*fortune};
+}
+function linkedLife(id,underFive,young,adultMean,female){
+  const r=randomFor(id,0x42f17a93),f=longevityFactors(id);
+  // Convert early-death probability to a hazard, preserving nonzero risk.
+  const base=Math.min(.999999,underFive+young);
+  const early=1-Math.pow(1-base,f.risk);
+  const u=r();
+  if(u<early){
+    if(r()<underFive/Math.max(1e-12,base))return 1+Math.floor(59*r()**2);
+    return 60+Math.floor(120*r()*(.8+.2*r()));
+  }
+  return clamp(Math.round(12*gompertzAge(adultMean+(female?1.8:-1.8)+f.years,Math.max(1e-12,r()))),180,122*12);
+}
+
 function baseIdentityOf(id){
   const row=historicalById.get(id);
   if(row)return historicalIdentity(row);
@@ -6487,16 +6657,14 @@ function baseIdentityOf(id){
   const birthMonth=monthOfBirth(id,i);
   const birth=Math.floor(birthMonth/12),month=birthMonth-birth*12;
   const region=weighted(REGIONAL_WEIGHTS[i].map((weight,index)=>[weight,REGIONS[index]]),rng);
-  const profile=nationalProfile(culturalProfile(region,birth,rng),region,birth,randomFor(id,0x6e47a1c3));
+  const birthPolity=selectBirthPolity(region,birth,id);
+  const fallback=nationalProfile(culturalProfile(region,birth,rng),region,birth,randomFor(id,0x6e47a1c3));
+  const profile=birthPolity?{key:birthPolity.key,place:polityNamePlace(birthPolity,fallback.place)}:fallback;
   const female=rng()<.491;
   const name=profileName(profile,female,birth,rng,id);
-  const roll=rng();
-  let life;
-  if(roll<underFive)life=1+Math.floor(59*rng()**2);
-  else if(roll<underFive+young)life=60+Math.floor(120*rng()*(.8+.2*rng()));
-  else life=clamp(Math.round(12*gompertzAge(adultMean+(female?1.8:-1.8),Math.max(1e-12,rng()))),180,122*12);
+  const life=linkedLife(id,underFive,young,adultMean,female);
   const maxAge=Math.min(life-1,PRESENT_MONTH-birthMonth);
-  return {id,name,birth,month,birthMonth,maxAge,life,region,place:profile.place,female,profile:profile.key,birthPeriod:i};
+  return {id,name,birth,month,birthMonth,maxAge,life,region,place:profile.place,female,profile:profile.key,birthPeriod:i,birthPolity};
 }
 const CHIANG_ROLES=[[1906,'学生'],[1911,'军人'],[1924,'军校校长'],[1926,'统帅'],[1928,'国民政府主席'],[1937,'统帅'],[1943,'国民政府主席'],[1948,'总统']];
 const WU_ZETIAN_ROLES=[[637,'才人'],[649,'尼姑'],[652,'昭仪'],[655,'皇后'],[684,'皇太后'],[690,'皇帝']];
@@ -6625,7 +6793,7 @@ function professionContext(identity,year,age,originalRole){
     jobTable('交换货物的行商/手艺人/搬运工');
   return {role:weighted(choices,rng),urban};
 }
-function fameExposure(year,age,{role,urban},rank,looks=50){
+function fameExposure(year,age,{role,urban},rank,looks=50,mind=50,life=null){
   const time=year>=2005?40:year>=1995?33:year>=1950?23+(year-1950)*.19:
     year>=1800?10+(year-1800)*.08:year>=1450?6+(year-1450)*.01:year>=0?2+(year/1450)*4:year>=-3500?1:0;
   const publicRole=PUBLIC_ROLE.test(role),largeAudience=LARGE_AUDIENCE.test(role);
@@ -6633,8 +6801,12 @@ function fameExposure(year,age,{role,urban},rank,looks=50){
   const career=age<72?-11:age<216?-6:Math.min(9,(age-216)/75);
   const reach=urban?9:isolated?-9:0;
   const imageReach=year>=1920&&/演员|歌手|创作者/.test(role)?(looks-50)*.11:0;
-  const occupation=(largeAudience?19:publicRole?12:0)+imageReach;
-  return {score:percentileOfRank(rank)*.72+time+career+reach+occupation,publicRole,largeAudience,isolated};
+  const maturity=clamp(age/216,0,1);
+  const cognitiveReach=(mind-50)*(publicRole?.12:.05)*maturity;
+  const generalLooks=(looks-50)*.035*maturity;
+  const occupation=(largeAudience?19:publicRole?12:0)+imageReach+cognitiveReach+generalLooks;
+  const shortLife=life===null?0:life<36?18:life<120?12:life<240?6:0;
+  return {score:percentileOfRank(rank)*.72+time+career+reach+occupation-shortLife,publicRole,largeAudience,isolated};
 }
 function ordinaryFameRank(rank,year,age,exposure){
   const historicalSSR=HISTORICAL_FAME_ORDER.length-HISTORICAL_FAME_UR;
@@ -6816,7 +6988,7 @@ function attributesFor(identity,age,year,career,tags,aptitude){
   const looksPct=clamp(percentileOfRank(ranks[4])+(bodyPct-50)*.075-clamp((ageYears-66)*.19,0,7),0,98.8);
   const happyBase=percentileOfRank(ranks[2]);
   const happyPct=clamp(happyBase+(bodyPct-50)*.13+(luckPct-50)*.10,0,98.8);
-  const fame=ordinaryFameRank(ranks[3],year,age,fameExposure(year,age,career,ranks[3],looksPct));
+  const fame=ordinaryFameRank(ranks[3],year,age,fameExposure(year,age,career,ranks[3],looksPct,mindPct,identity.life));
   // A percentile clamped to zero would put everyone on the very last rank; spread them over the bottom 1% instead.
   const spread=(rank,axis)=>rank<TOTAL?rank:TOTAL-Math.floor(randomFor(identity.id,0x5b10+axis)()*(RARITIES[1].threshold-1));
   const preserveRare=(axis,pct)=>ranks[axis]<=RARITIES[1].threshold?ranks[axis]:rankForPercentile(pct);
@@ -8817,7 +8989,9 @@ const nationCache=new Map();
 function nationOf(identity){
   const key=identity.id;if(nationCache.has(key))return nationCache.get(key);
   let code=null;
-  if(identity.historical)code=identity.historical.country||null;
+  if(HISTORY_PERSON_OVERRIDES[identity.id]?.[2])code=HISTORY_PERSON_OVERRIDES[identity.id][2];
+  else if(identity.birthPolity?.code)code=identity.birthPolity.code;
+  else if(identity.historical)code=identity.historical.country||null;
   else{
     const list=(PLACE_NATIONS[identity.place]??[]).filter(([,,from,to])=>(from===undefined||identity.birth>=from)&&(to===undefined||identity.birth<to));
     const byName=list.find(entry=>entry[4]&&entry[4]===identity.profile);
@@ -8826,16 +9000,119 @@ function nationOf(identity){
   }
   nationCache.set(key,code);return code;
 }
-// the label pair shown on a card: [country, period]
+// BEGIN HISTORY_V2: generated from history/history-data.json; see history/build.py.
+const HISTORY_ROWS=[["shang","东亚",-1600,-1046,"中国","商朝",4,[["chinaEarly",1]],["CN"]],["western-zhou","东亚",-1046,-771,"中国","西周",4,[["chinaEarly",1]],["CN"]],["eastern-zhou","东亚",-770,-256,"中国","东周王室",1,[["chinaEarly",1]],["CN"]],["qin-state","东亚",-770,-221,"秦","秦国",3,[["chinaEarly",1]],["CN"]],["chu-state","东亚",-700,-223,"楚","楚国",4,[["chinaEarly",1]],["CN"]],["qi-state","东亚",-700,-221,"齐","齐国",3,[["chinaEarly",1]],["CN"]],["jin-state","东亚",-700,-403,"晋","晋国",3,[["chinaEarly",1]],["CN"]],["zhao-state","东亚",-403,-222,"赵","赵国",2,[["chinaEarly",1]],["CN"]],["wei-state","东亚",-403,-225,"魏","魏国",2,[["chinaEarly",1]],["CN"]],["han-state","东亚",-403,-230,"韩","韩国",1,[["chinaEarly",1]],["CN"]],["yan-state","东亚",-600,-222,"燕","燕国",2,[["chinaEarly",1]],["CN"]],["qin-empire","东亚",-221,-206,"中国","秦朝",5,[["chinaEarly",1]],["CN"]],["western-chu","东亚",-206,-202,"西楚","西楚政权",3,[["chinaEarly",1]],["CN"]],["han-kingdom","东亚",-206,-202,"汉","汉王政权",3,[["chinaEarly",1]],["CN"]],["western-han","东亚",-202,9,"中国","西汉",5,[["chinaEarly",1]],["CN"]],["xin","东亚",9,23,"中国","新朝",5,[["chinaEarly",1]],["CN"]],["gengshi","东亚",23,25,"中国","更始政权",3,[["chinaEarly",1]],["CN"]],["eastern-han","东亚",25,220,"中国","东汉",5,[["chinaEarly",1]],["CN"]],["cao-wei","东亚",220,265,"中国","曹魏",4,[["chinaEarly",1]],["CN"]],["shu-han","东亚",221,263,"中国","蜀汉",2,[["chinaEarly",1]],["CN"]],["sun-wu","东亚",229,280,"中国","孙吴",3,[["chinaEarly",1]],["CN"]],["western-jin","东亚",265,316,"中国","西晋",4,[["chinaEarly",1]],["CN"]],["eastern-jin","东亚",317,420,"中国","东晋",3,[["chinaEarly",1]],["CN"]],["later-zhao","东亚",319,351,"中国","后赵",3,[["chinaEarly",1]],["CN"]],["former-qin","东亚",351,394,"中国","前秦",3,[["chinaEarly",1]],["CN"]],["northern-wei","东亚",386,534,"中国","北魏",4,[["chinaEarly",1]],["CN"]],["liu-song","东亚",420,479,"中国","刘宋",3,[["chinaEarly",1]],["CN"]],["southern-qi","东亚",479,502,"中国","南齐",3,[["chinaEarly",1]],["CN"]],["liang","东亚",502,557,"中国","南梁",3,[["chinaImperial",1]],["CN"]],["chen","东亚",557,589,"中国","南陈",2,[["chinaImperial",1]],["CN"]],["eastern-wei","东亚",534,550,"中国","东魏",3,[["chinaImperial",1]],["CN"]],["western-wei","东亚",535,557,"中国","西魏",2,[["chinaImperial",1]],["CN"]],["northern-qi","东亚",550,577,"中国","北齐",3,[["chinaImperial",1]],["CN"]],["northern-zhou","东亚",557,581,"中国","北周",3,[["chinaImperial",1]],["CN"]],["sui","东亚",581,618,"中国","隋朝",5,[["chinaImperial",1]],["CN"]],["tang-early","东亚",618,690,"中国","唐朝",5,[["chinaImperial",18],["iran",1]],["CN"]],["wu-zhou","东亚",690,705,"中国","武周",5,[["chinaImperial",18],["iran",1]],["CN"]],["tang-late","东亚",705,907,"中国","唐朝",5,[["chinaImperial",18],["iran",1]],["CN"]],["later-liang","东亚",907,923,"中国","后梁",3,[["chinaImperial",1]],["CN"]],["later-tang","东亚",923,936,"中国","后唐",3,[["chinaImperial",1]],["CN"]],["later-jin","东亚",936,947,"中国","后晋",3,[["chinaImperial",1]],["CN"]],["later-han","东亚",947,951,"中国","后汉",3,[["chinaImperial",1]],["CN"]],["later-zhou","东亚",951,960,"中国","后周",3,[["chinaImperial",1]],["CN"]],["wu-yue","东亚",907,978,"吴越","吴越国",2,[["chinaImperial",1]],["CN"]],["southern-tang","东亚",937,975,"南唐","南唐政权",2,[["chinaImperial",1]],["CN"]],["former-shu","东亚",907,925,"前蜀","前蜀政权",2,[["chinaImperial",1]],["CN"]],["later-shu","东亚",934,965,"后蜀","后蜀政权",2,[["chinaImperial",1]],["CN"]],["liao","东亚",916,1125,"辽","辽朝",3,[["chinaImperial",1]],["CN"]],["northern-song","东亚",960,1127,"中国","北宋",5,[["chinaImperial",1]],["CN"]],["western-xia","东亚",1038,1227,"西夏","西夏政权",2,[["chinaImperial",1]],["CN"]],["jurchen-jin","东亚",1115,1234,"金","金朝",4,[["chinaImperial",1]],["CN"]],["southern-song","东亚",1127,1279,"中国","南宋",5,[["chinaImperial",1]],["CN"]],["mongol-east","东亚",1206,1271,"蒙古","蒙古帝国",3,[["mongol",8],["chinaImperial",2]],["MN","CN"]],["yuan","东亚",1271,1368,"中国","元朝",5,[["chinaImperial",15],["mongol",2],["persian",1]],["CN"]],["ming","东亚",1368,1644,"中国","明朝",5,[["chinaImperial",1]],["CN"]],["qing","东亚",1644,1912,"中国","清朝",5,[["chinaImperial",20],["mongol",1]],["CN"]],["roc","东亚",1912,1949,"中国","中华民国",5,[["chinaImperial",1]],["CN"]],["prc","东亚",1949,2027,"中国","中华人民共和国",5,[["chinaModern",1]],["CN"]],["roc-taiwan","东亚",1949,2027,"中国","中华民国（台湾）",2,[["chinaModern",1]],["TW"]],["yamato","东亚",300,710,"倭","大和王权",2,[["japan",1]],["JP"]],["japan-court","东亚",710,1185,"日本","天皇朝廷",3,[["japan",1]],["JP"]],["kamakura","东亚",1185,1333,"日本","镰仓幕府",3,[["japan",1]],["JP"]],["kenmu","东亚",1333,1336,"日本","建武政权",3,[["japan",1]],["JP"]],["muromachi","东亚",1336,1573,"日本","室町幕府",3,[["japan",1]],["JP"]],["azuchi","东亚",1573,1603,"日本","织丰政权",3,[["japan",1]],["JP"]],["edo","东亚",1603,1868,"日本","江户幕府",4,[["japan",1]],["JP"]],["japan-imperial","东亚",1868,1947,"日本","日本帝国",4,[["japan",1]],["JP"]],["japan-postwar","东亚",1947,2027,"日本","日本国",4,[["japan",1]],["JP"]],["goguryeo","东亚",-37,668,"高句丽","高句丽王国",2,[["korea",1]],["KP","CN"]],["baekje","东亚",-18,660,"百济","百济王国",2,[["korea",1]],["KR"]],["silla","东亚",-57,935,"新罗","新罗王国",2,[["korea",1]],["KR"]],["balhae","东亚",698,926,"渤海","渤海国",2,[["korea",1]],["KP","CN"]],["goryeo","东亚",918,1392,"高丽","高丽王朝",3,[["korea",1]],["KR","KP"]],["joseon","东亚",1392,1897,"朝鲜","朝鲜王朝",3,[["korea",1]],["KR","KP"]],["korean-empire","东亚",1897,1910,"韩国","大韩帝国",2,[["korea",1]],["KR","KP"]],["japan-korea","东亚",1910,1945,"日本","日本帝国（朝鲜总督府）",3,[["korea",1]],["KR","KP"]],["korea-us-admin","东亚",1945,1948,"朝鲜","驻朝鲜美国陆军司令部军政厅",2,[["korea",1]],["KR"]],["korea-soviet-admin","东亚",1945,1948,"朝鲜","苏联军事管理机构",2,[["korea",1]],["KP"]],["rok","东亚",1948,2027,"韩国","大韩民国",3,[["korea",1]],["KR"]],["dprk","东亚",1948,2027,"朝鲜","朝鲜民主主义人民共和国",2,[["korea",1]],["KP"]],["xiongnu","东亚",-209,48,"匈奴","匈奴单于庭",2,[["early",1]],["MN"]],["northern-yuan","东亚",1368,1635,"蒙古","北元",2,[["mongol",1]],["MN"]],["mongolia-bogd","东亚",1911,1924,"蒙古","博克多汗国",1,[["mongol",1]],["MN"]],["mongolia-socialist","东亚",1924,1992,"蒙古","蒙古人民共和国",1,[["mongol",1]],["MN"]],["mongolia","东亚",1992,2027,"蒙古","蒙古国",1,[["mongol",1]],["MN"]],["uruk","西亚",-3300,-2900,"乌鲁克","乌鲁克城邦",2,[["westAncient",1]],["IQ"]],["lagash","西亚",-2500,-2334,"拉伽什","拉伽什城邦",1,[["westAncient",1]],["IQ"]],["akkad","西亚",-2334,-2154,"阿卡德","阿卡德王国",3,[["westAncient",1]],["IQ"]],["ur-iii","西亚",-2112,-2004,"乌尔","乌尔第三王朝",3,[["westAncient",1]],["IQ"]],["isin","西亚",-2017,-1794,"伊辛","伊辛第一王朝",2,[["westAncient",1]],["IQ"]],["larsa","西亚",-2025,-1763,"拉尔萨","拉尔萨王国",2,[["westAncient",1]],["IQ"]],["old-babylon","西亚",-1894,-1595,"巴比伦","巴比伦第一王朝",3,[["westAncient",1]],["IQ"]],["kassite","西亚",-1595,-1155,"巴比伦","加喜特王朝",3,[["westAncient",1]],["IQ"]],["old-assyria","西亚",-2025,-1364,"亚述","古亚述王国",2,[["westAncient",1]],["IQ"]],["middle-assyria","西亚",-1364,-911,"亚述","中亚述王国",3,[["westAncient",1]],["IQ"]],["neo-assyria","西亚",-911,-609,"亚述","新亚述帝国",4,[["westAncient",1]],["IQ","SY"]],["neo-babylon","西亚",-626,-539,"巴比伦","新巴比伦王国",3,[["westAncient",1]],["IQ"]],["hittites","西亚",-1650,-1180,"赫梯","赫梯王国",3,[["westAncient",1]],["TR"]],["mitanni","西亚",-1500,-1300,"米坦尼","米坦尼王国",2,[["westAncient",1]],["SY"]],["urartu","西亚",-860,-590,"乌拉尔图","乌拉尔图王国",2,[["westAncient",1]],["TR","AM"]],["lydia","西亚",-680,-547,"吕底亚","吕底亚王国",2,[["mediterranean",1]],["TR"]],["israel","西亚",-930,-722,"以色列","以色列王国",1,[["hebrew",1]],["IL"]],["judah","西亚",-930,-586,"犹大","犹大王国",1,[["hebrew",1]],["IL","PS"]],["a-chaemenid","西亚",-550,-330,"波斯","阿契美尼德王朝",5,[["iran",8],["westAncient",2]],["IR","IQ","AF"]],["alexander-asia","西亚",-330,-323,"马其顿","亚历山大帝国",4,[["iran",5],["mediterranean",2]],["IR","IQ","TR"]],["seleucid","西亚",-312,-63,"塞琉古","塞琉古王国",4,[["iran",4],["mediterranean",3],["westAncient",2]],["IQ","SY","TR"]],["parthia","西亚",-247,224,"波斯","安息帝国（阿尔萨息王朝）",4,[["iran",1]],["IR"]],["sasanian","西亚",224,651,"波斯","萨珊王朝",4,[["iran",8],["westAncient",1]],["IR","IQ"]],["rashidun","西亚",632,661,"阿拉伯","正统哈里发政权",4,[["west",6],["iran",1]],["SA","IQ","SY"]],["umayyad","西亚",661,750,"阿拉伯","倭马亚王朝",5,[["west",7],["persian",1]],["SA","SY","IQ"]],["abbasid","西亚",750,1258,"阿拉伯","阿拔斯王朝",4,[["west",6],["persian",3]],["IQ"]],["samanid","西亚",819,999,"波斯","萨曼王朝",3,[["persian",1]],["UZ","TJ"]],["buyid","西亚",934,1062,"波斯","白益王朝",3,[["persian",5],["west",1]],["IR","IQ"]],["seljuk","西亚",1037,1194,"塞尔柱","大塞尔柱帝国",4,[["persian",6],["turkish",2],["west",1]],["IR"]],["khwarazm","西亚",1077,1231,"花剌子模","花剌子模王朝",3,[["persian",5],["turkish",1]],["UZ","TM"]],["mongol-west","西亚",1219,1260,"蒙古","蒙古帝国",4,[["persian",6],["mongol",2]],["IR","UZ"]],["ilkhan","西亚",1256,1335,"伊儿汗国","伊儿汗王朝",3,[["persian",8],["mongol",1]],["IR","IQ"]],["timurid","西亚",1370,1507,"帖木儿","帖木儿王朝",3,[["persian",6],["turkish",2]],["UZ","AF"]],["safavid","西亚",1501,1736,"波斯","萨法维王朝",4,[["persian",8],["turkish",1]],["IR"]],["afsharid","西亚",1736,1796,"波斯","阿夫沙尔王朝",3,[["persian",6],["turkish",1]],["IR"]],["zand","西亚",1751,1794,"波斯","赞德王朝",2,[["persian",1]],["IR"]],["qajar","西亚",1789,1925,"波斯","卡扎尔王朝",3,[["persian",8],["turkish",1]],["IR"]],["pahlavi","西亚",1925,1979,"伊朗","巴列维王朝",3,[["persian",1]],["IR"]],["iran-republic","西亚",1979,2027,"伊朗","伊朗伊斯兰共和国",3,[["persian",1]],["IR"]],["ottoman-asia","西亚",1299,1922,"奥斯曼","奥斯曼帝国",5,[["turkish",7],["west",4],["mediterranean",1]],["TR","SY","LB","PS","IL"]],["turkey","西亚",1923,2027,"土耳其","土耳其共和国",4,[["turkish",1]],["TR"]],["iraq-kingdom","西亚",1921,1958,"伊拉克","伊拉克王国",2,[["west",1]],["IQ"]],["iraq-republic","西亚",1958,2027,"伊拉克","伊拉克共和国",2,[["west",1]],["IQ"]],["saudi","西亚",1932,2027,"沙特阿拉伯","沙特阿拉伯王国",2,[["west",1]],["SA"]],["israel-modern","西亚",1948,2027,"以色列","以色列国",2,[["hebrew",1]],["IL"]],["egypt-early","北非",-3100,-2686,"埃及","早王朝政权",3,[["egypt",1]],["EG"]],["egypt-old","北非",-2686,-2181,"埃及","古王国政权",4,[["egypt",1]],["EG"]],["egypt-herakleopolis","北非",-2160,-2040,"赫拉克利奥波利斯","赫拉克利奥波利斯王朝",2,[["egypt",1]],["EG"]],["egypt-thebes","北非",-2134,-2055,"底比斯","底比斯王朝",2,[["egypt",1]],["EG"]],["egypt-middle","北非",-2055,-1650,"埃及","中王国政权",4,[["egypt",1]],["EG"]],["hyksos","北非",-1650,-1550,"埃及","喜克索斯王朝",2,[["egypt",5],["westAncient",1]],["EG"]],["egypt-new","北非",-1550,-1069,"埃及","新王国政权",4,[["egypt",1]],["EG"]],["egypt-tanis","北非",-1069,-945,"埃及","第二十一王朝",2,[["egypt",1]],["EG"]],["egypt-libyan","北非",-945,-715,"埃及","第二十二王朝",2,[["egypt",1]],["EG"]],["kush","北非",-1070,350,"库施","库施王国",3,[["egypt",1]],["SD"]],["egypt-kushite","北非",-747,-656,"埃及","第二十五王朝",3,[["egypt",1]],["EG"]],["egypt-saite","北非",-664,-525,"埃及","第二十六王朝",3,[["egypt",1]],["EG"]],["persian-egypt-a","北非",-525,-404,"波斯","阿契美尼德王朝",3,[["egypt",8],["iran",1]],["EG"]],["egypt-late-native","北非",-404,-343,"埃及","第二十八至三十王朝",2,[["egypt",1]],["EG"]],["persian-egypt-b","北非",-343,-332,"波斯","阿契美尼德王朝",3,[["egypt",8],["iran",1]],["EG"]],["macedon-egypt","北非",-332,-305,"马其顿","马其顿王朝",3,[["egypt",4],["nileLate",1]],["EG"]],["ptolemaic","北非",-305,-30,"埃及","托勒密王朝",4,[["egypt",7],["nileLate",3]],["EG"]],["roman-africa","北非",-30,395,"罗马","罗马帝国",4,[["nileLate",5],["egypt",3],["mediterranean",2]],["EG"]],["byzantine-africa","北非",395,642,"东罗马","东罗马帝国",3,[["nileLate",6],["egypt",4]],["EG"]],["rashidun-africa","北非",642,661,"阿拉伯","正统哈里发政权",3,[["nileLate",6],["west",2]],["EG"]],["umayyad-africa","北非",661,750,"阿拉伯","倭马亚王朝",4,[["west",5],["nileLate",4]],["EG","TN","LY"]],["abbasid-africa","北非",750,868,"阿拉伯","阿拔斯王朝",3,[["west",5],["nileLate",2]],["EG"]],["tulunid","北非",868,905,"埃及","图伦王朝",3,[["west",6],["nileLate",1]],["EG"]],["abbasid-egypt-b","北非",905,935,"阿拉伯","阿拔斯王朝",3,[["west",1]],["EG"]],["ikhshidid","北非",935,969,"埃及","伊赫什德王朝",3,[["west",1]],["EG"]],["fatimid-egypt","北非",969,1171,"埃及","法蒂玛王朝",4,[["west",1]],["EG"]],["ayyubid","北非",1171,1250,"埃及","阿尤布王朝",4,[["west",1]],["EG"]],["mamluk","北非",1250,1517,"埃及","马穆鲁克苏丹国",4,[["west",8],["turkish",1]],["EG"]],["ottoman-egypt","北非",1517,1867,"奥斯曼","奥斯曼帝国",4,[["west",9],["turkish",1]],["EG"]],["khedivate","北非",1867,1914,"奥斯曼","埃及赫迪夫领",3,[["west",1]],["EG"]],["british-egypt","北非",1914,1922,"英国","埃及保护国",3,[["west",1]],["EG"]],["egypt-kingdom","北非",1922,1953,"埃及","埃及王国",3,[["west",1]],["EG"]],["egypt-republic","北非",1953,1958,"埃及","埃及共和国",3,[["west",1]],["EG"]],["carthage","北非",-814,-146,"迦太基","迦太基城邦",3,[["westAncient",1]],["TN"]],["numidia","北非",-202,-46,"努米底亚","努米底亚王国",2,[["westAncient",1]],["DZ"]],["roman-maghreb","北非",-146,-27,"罗马","罗马共和国",3,[["mediterranean",1]],["TN","DZ"]],["vandal","北非",439,534,"汪达尔","汪达尔王国",2,[["mediterranean",1]],["TN"]],["byzantine-maghreb","北非",534,698,"东罗马","东罗马帝国",2,[["mediterranean",1]],["TN"]],["idrisid","北非",788,974,"摩洛哥","伊德里斯王朝",2,[["west",1]],["MA"]],["aghlabid","北非",800,909,"伊弗里基亚","阿格拉布王朝",2,[["west",1]],["TN"]],["fatimid-maghreb","北非",909,973,"伊弗里基亚","法蒂玛王朝",3,[["west",1]],["TN"]],["almoravid","北非",1040,1147,"摩洛哥","穆拉比特王朝",3,[["west",1]],["MA"]],["almohad","北非",1121,1269,"摩洛哥","穆瓦希德王朝",4,[["west",1]],["MA"]],["marinid","北非",1244,1465,"摩洛哥","马林王朝",2,[["west",1]],["MA"]],["wattasid","北非",1472,1554,"摩洛哥","瓦塔斯王朝",2,[["west",1]],["MA"]],["saadi","北非",1549,1659,"摩洛哥","萨阿德王朝",2,[["west",1]],["MA"]],["alaouite-early","北非",1666,1912,"摩洛哥","阿拉维王朝",2,[["west",1]],["MA"]],["french-morocco","北非",1912,1956,"法国","摩洛哥保护国",2,[["west",1]],["MA"]],["morocco","北非",1956,2027,"摩洛哥","摩洛哥王国",2,[["west",1]],["MA"]],["ottoman-algiers","北非",1516,1830,"奥斯曼","阿尔及尔摄政领",2,[["west",1]],["DZ"]],["french-algeria","北非",1830,1962,"法国","法属阿尔及利亚",3,[["west",1]],["DZ"]],["algeria","北非",1962,2027,"阿尔及利亚","阿尔及利亚共和国",3,[["west",1]],["DZ"]],["hafsid","北非",1229,1574,"突尼斯","哈夫斯王朝",2,[["west",1]],["TN"]],["ottoman-tunis","北非",1574,1881,"奥斯曼","突尼斯摄政领",2,[["west",1]],["TN"]],["french-tunisia","北非",1881,1956,"法国","突尼斯保护国",2,[["west",1]],["TN"]],["tunisia-kingdom","北非",1956,1957,"突尼斯","突尼斯王国",1,[["west",1]],["TN"]],["tunisia","北非",1957,2027,"突尼斯","突尼斯共和国",2,[["west",1]],["TN"]],["magadha-haryanka","南亚",-544,-413,"摩揭陀","诃黎王朝",3,[["india",1]],["IN"]],["magadha-shishunaga","南亚",-413,-345,"摩揭陀","幼龙王朝",3,[["india",1]],["IN"]],["nanda","南亚",-345,-322,"摩揭陀","难陀王朝",3,[["india",1]],["IN"]],["maurya","南亚",-322,-185,"摩揭陀","孔雀王朝",5,[["india",9],["tamil",1]],["IN","PK"]],["shunga","南亚",-185,-73,"巽伽","巽伽王朝",3,[["india",1]],["IN"]],["kanva","南亚",-73,-28,"甘婆","甘婆王朝",2,[["india",1]],["IN"]],["satavahana","南亚",-100,250,"萨塔瓦哈纳","萨塔瓦哈纳王朝",3,[["india",5],["tamil",2]],["IN"]],["kushan","南亚",30,375,"贵霜","贵霜王朝",4,[["india",5],["iran",3]],["PK","AF"]],["kshatrapa","南亚",35,405,"西萨特拉普","西萨特拉普王朝",2,[["india",6],["iran",1]],["IN"]],["gupta","南亚",320,550,"笈多","笈多王朝",4,[["india",1]],["IN"]],["harsha","南亚",606,647,"戒日","戒日王朝",3,[["india",1]],["IN"]],["anuradhapura","南亚",-377,1017,"僧伽罗","阿努拉德普勒王国",2,[["tamil",1],["india",3]],["LK"]],["pala","南亚",750,1161,"波罗","波罗王朝",3,[["india",1]],["IN","BD"]],["pratihara","南亚",730,1036,"瞿折罗","普腊蒂哈腊王朝",3,[["india",1]],["IN"]],["rashtrakuta","南亚",753,982,"罗湿陀罗拘陀","罗湿陀罗拘陀王朝",3,[["india",3],["tamil",1]],["IN"]],["chalukya","南亚",543,753,"遮娄其","遮娄其王朝",3,[["india",3],["tamil",1]],["IN"]],["western-chalukya","南亚",973,1189,"遮娄其","西遮娄其王朝",3,[["india",3],["tamil",1]],["IN"]],["chola","南亚",848,1279,"朱罗","朱罗王朝",3,[["tamil",1]],["IN"]],["hoysala","南亚",1026,1343,"曷萨拉","曷萨拉王朝",2,[["india",2],["tamil",1]],["IN"]],["pandya","南亚",1251,1345,"潘地亚","潘地亚王朝",2,[["tamil",1]],["IN"]],["polonnaruwa","南亚",1055,1232,"僧伽罗","波隆纳鲁沃王国",2,[["india",3],["tamil",1]],["LK"]],["delhi","南亚",1206,1526,"德里","德里苏丹国",4,[["india",6],["southasiaMuslim",3],["persian",1]],["IN"]],["vijayanagara","南亚",1336,1646,"毗奢耶那伽罗","毗奢耶那伽罗帝国",3,[["india",2],["tamil",3]],["IN"]],["bahmani","南亚",1347,1527,"巴赫曼尼","巴赫曼尼苏丹国",2,[["southasiaMuslim",3],["india",3]],["IN"]],["mughal-a","南亚",1526,1540,"莫卧儿","莫卧儿帝国",5,[["india",6],["southasiaMuslim",3],["persian",1]],["IN"]],["sur","南亚",1540,1555,"苏尔","苏尔王朝",4,[["india",6],["southasiaMuslim",3]],["IN"]],["mughal-b","南亚",1555,1803,"莫卧儿","莫卧儿帝国",5,[["india",6],["southasiaMuslim",3],["persian",1]],["IN"]],["mughal-late","南亚",1803,1857,"莫卧儿","莫卧儿帝国",1,[["india",6],["southasiaMuslim",3]],["IN"]],["maratha","南亚",1674,1818,"马拉塔","马拉塔政权",3,[["india",1]],["IN"]],["sikh","南亚",1799,1849,"锡克","锡克帝国",2,[["india",1]],["IN","PK"]],["company-india","南亚",1757,1858,"英国","东印度公司统治区",4,[["india",6],["southasiaMuslim",2],["tamil",2]],["IN"]],["raj","南亚",1858,1947,"英国","英属印度",5,[["india",6],["southasiaMuslim",2],["tamil",2]],["IN","PK","BD"]],["india-dominion","南亚",1947,1950,"印度","印度自治领",5,[["india",8],["tamil",2]],["IN"]],["india","南亚",1950,2027,"印度","印度共和国",5,[["india",8],["tamil",2]],["IN"]],["pakistan-dominion","南亚",1947,1956,"巴基斯坦","巴基斯坦自治领",3,[["southasiaMuslim",1]],["PK","BD"]],["pakistan","南亚",1956,2027,"巴基斯坦","巴基斯坦伊斯兰共和国",3,[["southasiaMuslim",1]],["PK"]],["bangladesh","南亚",1971,2027,"孟加拉国","孟加拉人民共和国",3,[["southasiaMuslim",8],["india",2]],["BD"]],["kandy","南亚",1469,1815,"康提","康提王国",2,[["india",3],["tamil",1]],["LK"]],["british-ceylon","南亚",1815,1948,"英国","英属锡兰",2,[["india",3],["tamil",2]],["LK"]],["ceylon","南亚",1948,1972,"锡兰","锡兰自治领",2,[["india",3],["tamil",2]],["LK"]],["sri-lanka","南亚",1972,2027,"斯里兰卡","斯里兰卡共和国",2,[["india",3],["tamil",2]],["LK"]],["nepal-shah","南亚",1769,2008,"尼泊尔","沙阿王朝",2,[["india",1]],["NP"]],["nepal","南亚",2008,2027,"尼泊尔","尼泊尔联邦民主共和国",2,[["india",1]],["NP"]],["athens","欧洲",-700,-322,"雅典","雅典城邦",2,[["mediterranean",1]],["GR"]],["sparta","欧洲",-700,-192,"斯巴达","斯巴达城邦",2,[["mediterranean",1]],["GR"]],["corinth","欧洲",-700,-146,"科林斯","科林斯城邦",1,[["mediterranean",1]],["GR"]],["syracuse","欧洲",-734,-212,"叙拉古","叙拉古城邦",2,[["mediterranean",1]],["IT"]],["macedon","欧洲",-650,-168,"马其顿","马其顿王国",3,[["mediterranean",1]],["GR","MK"]],["roman-kings","欧洲",-753,-509,"罗马","罗马王政",2,[["roman",1]],["IT"]],["roman-republic","欧洲",-509,-27,"罗马","罗马共和国",4,[["roman",7],["mediterranean",3]],["IT"]],["roman-empire","欧洲",-27,395,"罗马","罗马帝国",5,[["roman",6],["mediterranean",4]],["IT","FR","ES","GR"]],["western-rome","欧洲",395,476,"罗马","西罗马帝国",4,[["roman",6],["mediterranean",3]],["IT"]],["byzantium-a","欧洲",395,1204,"罗马","东罗马帝国",4,[["mediterranean",1]],["GR","TR"]],["nicaea","欧洲",1204,1261,"尼西亚","尼西亚帝国",2,[["mediterranean",1]],["TR"]],["byzantium-b","欧洲",1261,1453,"罗马","东罗马帝国",2,[["mediterranean",1]],["GR","TR"]],["franks","欧洲",481,800,"法兰克","法兰克王国",4,[["europe",3],["french",2]],["FR","DE","BE"]],["carolingian","欧洲",800,843,"法兰克","加洛林帝国",4,[["europe",3],["french",2]],["FR","DE"]],["west-francia","欧洲",843,987,"西法兰克","西法兰克王国",3,[["french",1]],["FR"]],["france-capet","欧洲",987,1328,"法国","卡佩王朝",4,[["french",1]],["FR"]],["france-valois","欧洲",1328,1589,"法国","瓦卢瓦王朝",4,[["french",1]],["FR"]],["france-bourbon-a","欧洲",1589,1792,"法国","波旁王朝",4,[["french",1]],["FR"]],["france-rep-1","欧洲",1792,1804,"法国","法兰西第一共和国",4,[["french",1]],["FR"]],["france-empire-1","欧洲",1804,1815,"法国","法兰西第一帝国",4,[["french",1]],["FR"]],["france-bourbon-b","欧洲",1815,1830,"法国","波旁复辟王朝",4,[["french",1]],["FR"]],["france-july","欧洲",1830,1848,"法国","七月王朝",4,[["french",1]],["FR"]],["france-rep-2","欧洲",1848,1852,"法国","法兰西第二共和国",4,[["french",1]],["FR"]],["france-empire-2","欧洲",1852,1870,"法国","法兰西第二帝国",4,[["french",1]],["FR"]],["france-rep-3","欧洲",1870,1940,"法国","法兰西第三共和国",4,[["french",1]],["FR"]],["vichy","欧洲",1940,1944,"法国","维希政权",2,[["french",1]],["FR"]],["german-occupied-france","欧洲",1940,1944,"德国","德军占领当局",2,[["french",1]],["FR"]],["france-provisional","欧洲",1944,1946,"法国","法兰西共和国临时政府",4,[["french",1]],["FR"]],["france-rep-4","欧洲",1946,1958,"法国","法兰西第四共和国",4,[["french",1]],["FR"]],["france-rep-5","欧洲",1958,2027,"法国","法兰西第五共和国",4,[["french",1]],["FR"]],["wessex","欧洲",519,927,"威塞克斯","威塞克斯王国",2,[["british",1]],["GB"]],["mercia","欧洲",527,918,"麦西亚","麦西亚王国",2,[["british",1]],["GB"]],["northumbria","欧洲",654,954,"诺森布里亚","诺森布里亚王国",2,[["british",1]],["GB"]],["england","欧洲",927,1707,"英格兰","英格兰王国",4,[["british",1]],["GB"]],["scotland","欧洲",843,1707,"苏格兰","苏格兰王国",2,[["british",1]],["GB"]],["great-britain","欧洲",1707,1801,"英国","大不列颠王国",4,[["british",1]],["GB"]],["uk-ireland","欧洲",1801,1927,"英国","大不列颠及爱尔兰联合王国",4,[["british",1]],["GB","IE"]],["uk","欧洲",1927,2027,"英国","联合王国",4,[["british",1]],["GB"]],["irish-free-state","欧洲",1922,1937,"爱尔兰","爱尔兰自由邦",2,[["british",1]],["IE"]],["ireland","欧洲",1937,2027,"爱尔兰","爱尔兰独立政权",2,[["british",1]],["IE"]],["holy-roman","欧洲",962,1806,"神圣罗马帝国","神圣罗马帝国",4,[["europe",8],["italian",1]],["DE","AT","CZ"]],["prussia","欧洲",1701,1871,"普鲁士","普鲁士王国",3,[["europe",1]],["DE","PL"]],["german-empire","欧洲",1871,1918,"德国","德意志帝国",4,[["europe",1]],["DE"]],["weimar","欧洲",1918,1933,"德国","魏玛共和国",4,[["europe",1]],["DE"]],["nazi","欧洲",1933,1945,"德国","纳粹德国",4,[["europe",1]],["DE"]],["germany-occupied","欧洲",1945,1949,"德国","盟军占领当局",4,[["europe",1]],["DE"]],["west-germany","欧洲",1949,1990,"德国","德意志联邦共和国",3,[["europe",1]],["DE"]],["east-germany","欧洲",1949,1990,"德国","德意志民主共和国",2,[["europe",1]],["DE"]],["germany","欧洲",1990,2027,"德国","德意志联邦共和国",4,[["europe",1]],["DE"]],["austria-archduchy","欧洲",1453,1804,"奥地利","哈布斯堡君主国",3,[["europe",1]],["AT"]],["austria-empire","欧洲",1804,1867,"奥地利","奥地利帝国",4,[["europe",5],["italian",1]],["AT","HU","CZ","HR","SI"]],["austria-hungary","欧洲",1867,1918,"奥匈","奥匈帝国",4,[["europe",5],["italian",1]],["AT","HU","CZ","HR","SI"]],["austria-republic-a","欧洲",1918,1938,"奥地利","奥地利共和国",2,[["europe",1]],["AT"]],["austria-annexed","欧洲",1938,1945,"德国","纳粹德国",2,[["europe",1]],["AT"]],["austria-occupied","欧洲",1945,1955,"奥地利","盟军占领当局",2,[["europe",1]],["AT"]],["austria-republic-b","欧洲",1955,2027,"奥地利","奥地利共和国",2,[["europe",1]],["AT"]],["venice","欧洲",697,1797,"威尼斯","威尼斯共和国",2,[["italian",1]],["IT"]],["genoa","欧洲",1099,1797,"热那亚","热那亚共和国",2,[["italian",1]],["IT"]],["florence","欧洲",1115,1532,"佛罗伦萨","佛罗伦萨共和国",2,[["italian",1]],["IT"]],["florence-duchy","欧洲",1532,1569,"佛罗伦萨","佛罗伦萨公国",1,[["italian",1]],["IT"]],["tuscany","欧洲",1569,1859,"托斯卡纳","托斯卡纳大公国",2,[["italian",1]],["IT"]],["papal-states","欧洲",756,1870,"教皇国","教皇国",2,[["italian",1]],["IT"]],["sicily","欧洲",1130,1282,"西西里","西西里王国",2,[["italian",1]],["IT"]],["sicily-island","欧洲",1282,1816,"西西里","西西里王国",2,[["italian",1]],["IT"]],["naples","欧洲",1282,1816,"那不勒斯","那不勒斯王国",2,[["italian",1]],["IT"]],["two-sicilies","欧洲",1816,1861,"两西西里","两西西里王国",2,[["italian",1]],["IT"]],["sardinia","欧洲",1720,1861,"撒丁","撒丁王国",2,[["italian",1]],["IT"]],["italy-kingdom","欧洲",1861,1946,"意大利","意大利王国",3,[["italian",1]],["IT"]],["italy","欧洲",1946,2027,"意大利","意大利共和国",3,[["italian",1]],["IT"]],["visigoths","欧洲",418,711,"西哥特","西哥特王国",3,[["iberian",1]],["ES","PT"]],["cordoba-emirate","欧洲",756,929,"科尔多瓦","科尔多瓦埃米尔国",3,[["west",5],["iberian",3]],["ES"]],["cordoba-caliphate","欧洲",929,1031,"科尔多瓦","科尔多瓦哈里发国",3,[["west",5],["iberian",3]],["ES"]],["seville","欧洲",1023,1091,"塞维利亚","塞维利亚泰法国",2,[["west",5],["iberian",3]],["ES"]],["castile","欧洲",1035,1479,"卡斯蒂利亚","卡斯蒂利亚王国",3,[["iberian",1]],["ES"]],["aragon","欧洲",1035,1479,"阿拉贡","阿拉贡王国",2,[["iberian",1]],["ES"]],["granada","欧洲",1238,1492,"格拉纳达","纳斯里王朝",2,[["west",5],["iberian",3]],["ES"]],["spain-monarchy","欧洲",1479,1808,"西班牙","西班牙君主国",4,[["iberian",1]],["ES"]],["spain-joseph","欧洲",1808,1813,"西班牙","约瑟夫一世政权",3,[["iberian",1]],["ES"]],["spain-restored","欧洲",1813,1868,"西班牙","波旁王朝",3,[["iberian",1]],["ES"]],["spain-provisional","欧洲",1868,1871,"西班牙","临时政府",3,[["iberian",1]],["ES"]],["spain-savoy","欧洲",1871,1873,"西班牙","萨伏依王朝",3,[["iberian",1]],["ES"]],["spain-rep-1","欧洲",1873,1874,"西班牙","西班牙第一共和国",3,[["iberian",1]],["ES"]],["spain-bourbon","欧洲",1874,1931,"西班牙","波旁王朝",3,[["iberian",1]],["ES"]],["spain-rep-2","欧洲",1931,1939,"西班牙","西班牙第二共和国",3,[["iberian",1]],["ES"]],["spain-franco","欧洲",1939,1975,"西班牙","佛朗哥政权",3,[["iberian",1]],["ES"]],["spain","欧洲",1975,2027,"西班牙","西班牙王国",3,[["iberian",1]],["ES"]],["portugal-kingdom","欧洲",1139,1910,"葡萄牙","葡萄牙王国",2,[["iberian",1]],["PT"]],["portugal-republic-a","欧洲",1910,1926,"葡萄牙","葡萄牙第一共和国",2,[["iberian",1]],["PT"]],["portugal-dictatorship","欧洲",1926,1933,"葡萄牙","军事独裁政权",2,[["iberian",1]],["PT"]],["portugal-new-state","欧洲",1933,1974,"葡萄牙","新国家政权",2,[["iberian",1]],["PT"]],["portugal","欧洲",1974,2027,"葡萄牙","葡萄牙共和国",2,[["iberian",1]],["PT"]],["kievan-rus","欧洲",882,1240,"罗斯","基辅罗斯",3,[["russian",1]],["UA","RU","BY"]],["golden-horde","欧洲",1242,1502,"金帐汗国","术赤王朝",3,[["russian",4],["mongol",2],["turkish",2]],["RU","UA"]],["muscovy","欧洲",1283,1547,"莫斯科","莫斯科大公国",3,[["russian",1]],["RU"]],["russia-tsardom","欧洲",1547,1721,"俄罗斯","俄罗斯沙皇国",4,[["russian",1]],["RU"]],["russia-empire","欧洲",1721,1917,"俄罗斯","俄罗斯帝国",5,[["russian",8],["europe",1]],["RU","UA","BY","GE"],{"GE":[1801,1917],"BY":[1772,1917]}],["russia-provisional","欧洲",1917,1918,"俄罗斯","俄国临时政府及苏维埃政权",4,[["russian",1]],["RU"]],["rsfsr","欧洲",1918,1922,"俄罗斯","俄罗斯苏维埃联邦社会主义共和国",4,[["russian",1]],["RU"]],["ussr","欧洲",1922,1991,"苏联","苏维埃政权",5,[["russian",8],["europe",1]],["RU","UA","BY","GE","AM","AZ","UZ","TM","TJ","KG","KZ"]],["russia","欧洲",1991,2027,"俄罗斯","俄罗斯联邦",4,[["russian",1]],["RU"]],["poland-piast","欧洲",966,1386,"波兰","皮雅斯特王朝",3,[["polish",1]],["PL"]],["poland-jagiellon","欧洲",1386,1569,"波兰","雅盖隆王朝",3,[["polish",1]],["PL"]],["polish-commonwealth","欧洲",1569,1795,"波兰立陶宛","波兰立陶宛联邦",4,[["polish",1]],["PL","LT","BY"]],["warsaw-duchy","欧洲",1807,1815,"华沙公国","华沙公国",2,[["polish",1]],["PL"]],["congress-poland","欧洲",1815,1867,"俄罗斯","波兰会议王国",2,[["polish",1]],["PL"]],["russian-poland","欧洲",1867,1915,"俄罗斯","俄罗斯帝国",2,[["polish",1]],["PL"]],["german-poland-ww1","欧洲",1915,1918,"德国","德军占领当局",2,[["europe",1]],["PL"]],["poland-rep-2","欧洲",1918,1939,"波兰","波兰第二共和国",3,[["polish",1]],["PL"]],["german-poland-ww2","欧洲",1939,1945,"德国","德军占领当局",2,[["europe",1]],["PL"]],["poland-postwar","欧洲",1945,1952,"波兰","波兰共和国",3,[["polish",1]],["PL"]],["poland-socialist","欧洲",1952,1989,"波兰","波兰人民共和国",3,[["polish",1]],["PL"]],["poland","欧洲",1989,2027,"波兰","波兰第三共和国",3,[["polish",1]],["PL"]],["bohemia","欧洲",1198,1526,"波希米亚","波希米亚王国",2,[["europe",1]],["CZ"]],["bohemia-habsburg","欧洲",1526,1804,"哈布斯堡君主国","波希米亚王冠领",2,[["europe",1]],["CZ"]],["czechoslovakia-a","欧洲",1918,1939,"捷克斯洛伐克","捷克斯洛伐克共和国",2,[["europe",1]],["CZ","SK"]],["bohemia-protectorate","欧洲",1939,1945,"德国","波希米亚和摩拉维亚保护国",2,[["europe",1]],["CZ"]],["czechoslovakia-b","欧洲",1945,1993,"捷克斯洛伐克","捷克斯洛伐克政权",2,[["europe",1]],["CZ","SK"]],["czech","欧洲",1993,2027,"捷克","捷克共和国",2,[["europe",1]],["CZ"]],["hungary-kingdom","欧洲",1000,1526,"匈牙利","匈牙利王国",3,[["europe",1]],["HU"]],["hungary-habsburg","欧洲",1526,1804,"哈布斯堡君主国","匈牙利王冠领",2,[["europe",1]],["HU"]],["hungary-interwar","欧洲",1920,1946,"匈牙利","匈牙利王国",2,[["europe",1]],["HU"]],["hungary-socialist","欧洲",1949,1989,"匈牙利","匈牙利人民共和国",2,[["europe",1]],["HU"]],["hungary","欧洲",1989,2027,"匈牙利","匈牙利共和国",2,[["europe",1]],["HU"]],["dutch-republic","欧洲",1581,1795,"尼德兰","尼德兰联省共和国",2,[["europe",1]],["NL"]],["batavian","欧洲",1795,1806,"巴达维亚","巴达维亚共和国",2,[["europe",1]],["NL"]],["holland","欧洲",1806,1810,"荷兰","荷兰王国",2,[["europe",1]],["NL"]],["french-netherlands","欧洲",1810,1813,"法国","法兰西第一帝国",2,[["europe",1]],["NL"]],["netherlands","欧洲",1815,2027,"荷兰","荷兰王国",2,[["europe",1]],["NL"]],["belgium","欧洲",1830,2027,"比利时","比利时王国",2,[["french",1],["europe",1]],["BE"]],["swiss-old","欧洲",1291,1798,"瑞士","旧瑞士邦联",2,[["europe",1]],["CH"]],["helvetic","欧洲",1798,1803,"赫尔维蒂","赫尔维蒂共和国",2,[["europe",1]],["CH"]],["swiss-mediation","欧洲",1803,1815,"瑞士","调停时期邦联",2,[["europe",1]],["CH"]],["swiss-restored","欧洲",1815,1848,"瑞士","瑞士邦联",2,[["europe",1]],["CH"]],["switzerland","欧洲",1848,2027,"瑞士","瑞士联邦",2,[["europe",3],["french",1],["italian",1]],["CH"]],["denmark","欧洲",965,1397,"丹麦","丹麦王国",2,[["scandinavian",1]],["DK"]],["kalmar","欧洲",1397,1523,"卡尔马联盟","卡尔马联盟",3,[["scandinavian",1]],["DK","SE","NO"]],["denmark-norway","欧洲",1524,1814,"丹麦挪威","丹麦挪威联合王国",2,[["scandinavian",1]],["DK","NO"]],["denmark-modern","欧洲",1814,2027,"丹麦","丹麦王国",2,[["scandinavian",1]],["DK"]],["sweden","欧洲",1523,2027,"瑞典","瑞典王国",2,[["scandinavian",1]],["SE"]],["sweden-norway","欧洲",1814,1905,"瑞典挪威","瑞典挪威联合王国",2,[["scandinavian",1]],["NO"]],["norway","欧洲",1905,2027,"挪威","挪威王国",2,[["scandinavian",1]],["NO"]],["ottoman-europe","欧洲",1354,1913,"奥斯曼","奥斯曼帝国",4,[["turkish",4],["mediterranean",3],["europe",3]],["GR","BG","RS","AL"]],["serbia-medieval","欧洲",1217,1459,"塞尔维亚","尼曼雅及继承王朝",2,[["europe",1]],["RS"]],["serbia-kingdom","欧洲",1882,1918,"塞尔维亚","塞尔维亚王国",2,[["europe",1]],["RS"]],["yugoslavia-kingdom","欧洲",1918,1941,"南斯拉夫","南斯拉夫王国",3,[["europe",1]],["RS","HR","SI","MK"]],["yugoslavia-socialist","欧洲",1945,1992,"南斯拉夫","南斯拉夫联邦",3,[["europe",1]],["RS","HR","SI","MK"]],["greece-kingdom","欧洲",1832,1924,"希腊","希腊王国",2,[["mediterranean",1]],["GR"]],["greece-rep-2","欧洲",1924,1935,"希腊","希腊第二共和国",2,[["mediterranean",1]],["GR"]],["greece-kingdom-b","欧洲",1935,1974,"希腊","希腊王国及军政府",2,[["mediterranean",1]],["GR"]],["greece","欧洲",1974,2027,"希腊","希腊第三共和国",2,[["mediterranean",1]],["GR"]],["funan","东南亚",100,550,"扶南","扶南王国",2,[["southeast",1]],["KH","VN"]],["chenla","东南亚",550,802,"真腊","真腊王国",2,[["khmer",1]],["KH"]],["champa","东南亚",192,1832,"占婆","占婆诸王国",2,[["southeast",1]],["VN"]],["srivijaya","东南亚",650,1275,"三佛齐","室利佛逝王国",3,[["southeast",1]],["ID","MY"]],["mataram-hindu","东南亚",752,1006,"马塔兰","古马塔兰王国",2,[["southeast",1]],["ID"]],["khmer","东南亚",802,1431,"高棉","吴哥王朝",4,[["khmer",1]],["KH"]],["pagan","东南亚",1044,1287,"蒲甘","蒲甘王朝",3,[["burmese",1]],["MM"]],["sukhothai","东南亚",1238,1438,"素可泰","素可泰王国",2,[["thai",1]],["TH"]],["ayutthaya","东南亚",1351,1767,"暹罗","阿瑜陀耶王朝",3,[["thai",1]],["TH"]],["thonburi","东南亚",1767,1782,"暹罗","吞武里王朝",2,[["thai",1]],["TH"]],["siam-chakri","东南亚",1782,1932,"暹罗","扎克里王朝",3,[["thai",1]],["TH"]],["siam-constitutional-a","东南亚",1932,1939,"暹罗","立宪君主政权",3,[["thai",1]],["TH"]],["thailand-a","东南亚",1939,1945,"泰国","立宪君主政权",3,[["thai",1]],["TH"]],["siam-constitutional-b","东南亚",1945,1949,"暹罗","立宪君主政权",3,[["thai",1]],["TH"]],["thailand","东南亚",1949,2027,"泰国","立宪君主政权",3,[["thai",1]],["TH"]],["majapahit","东南亚",1293,1527,"满者伯夷","满者伯夷王国",3,[["southeast",1]],["ID"]],["malacca","东南亚",1400,1511,"马六甲","马六甲苏丹国",2,[["indoModern",3],["west",1]],["MY"]],["johor","东南亚",1528,1914,"柔佛","柔佛苏丹国",2,[["indoModern",1]],["MY"]],["aceh","东南亚",1496,1904,"亚齐","亚齐苏丹国",2,[["indoModern",1]],["ID"]],["mataram-islam","东南亚",1586,1755,"马塔兰","马塔兰苏丹国",2,[["indoModern",1]],["ID"]],["dutch-voc","东南亚",1602,1799,"荷兰","荷兰东印度公司统治区",3,[["indoModern",8],["southeast",2]],["ID"]],["dutch-east-indies-a","东南亚",1800,1811,"荷兰","荷属东印度",3,[["indoModern",1]],["ID"]],["british-java","东南亚",1811,1816,"英国","爪哇临时统治当局",2,[["indoModern",1]],["ID"]],["dutch-east-indies-b","东南亚",1816,1942,"荷兰","荷属东印度",4,[["indoModern",1]],["ID"]],["japan-indonesia","东南亚",1942,1945,"日本","日本军政当局",3,[["indoModern",1]],["ID"]],["indonesia","东南亚",1945,2027,"印度尼西亚","印度尼西亚共和国",4,[["indoModern",1]],["ID"]],["toungoo","东南亚",1510,1752,"缅甸","东吁王朝",3,[["burmese",1]],["MM"]],["konbaung","东南亚",1752,1885,"缅甸","贡榜王朝",3,[["burmese",1]],["MM"]],["british-burma","东南亚",1885,1948,"英国","英属缅甸",3,[["burmese",1]],["MM"]],["burma","东南亚",1948,1989,"缅甸","缅甸联邦",3,[["burmese",1]],["MM"]],["myanmar","东南亚",1989,2027,"缅甸","缅甸联邦政权",3,[["burmese",1]],["MM"]],["cambodia-post-angkor","东南亚",1431,1863,"柬埔寨","柬埔寨王国",2,[["khmer",1]],["KH"]],["french-cambodia","东南亚",1863,1953,"法国","柬埔寨保护国",2,[["khmer",1]],["KH"]],["cambodia-kingdom-a","东南亚",1953,1970,"柬埔寨","柬埔寨王国",2,[["khmer",1]],["KH"]],["khmer-republic","东南亚",1970,1975,"柬埔寨","高棉共和国",2,[["khmer",1]],["KH"]],["democratic-kampuchea","东南亚",1975,1979,"柬埔寨","民主柬埔寨",2,[["khmer",1]],["KH"]],["kampuchea-republic","东南亚",1979,1989,"柬埔寨","柬埔寨人民共和国",2,[["khmer",1]],["KH"]],["state-cambodia","东南亚",1989,1993,"柬埔寨","柬埔寨国",2,[["khmer",1]],["KH"]],["cambodia-kingdom-b","东南亚",1993,2027,"柬埔寨","柬埔寨王国",2,[["khmer",1]],["KH"]],["ngo","东南亚",939,965,"越南","吴朝",2,[["vietnam",1]],["VN"]],["dinh","东南亚",968,980,"越南","丁朝",2,[["vietnam",1]],["VN"]],["early-le","东南亚",980,1009,"越南","前黎朝",2,[["vietnam",1]],["VN"]],["ly","东南亚",1009,1225,"越南","李朝",3,[["vietnam",1]],["VN"]],["tran","东南亚",1225,1400,"越南","陈朝",3,[["vietnam",1]],["VN"]],["ho","东南亚",1400,1407,"越南","胡朝",2,[["vietnam",1]],["VN"]],["ming-vietnam","东南亚",1407,1427,"中国","明朝（交趾统治区）",2,[["vietnam",8],["chinaImperial",1]],["VN"]],["later-le-a","东南亚",1428,1527,"越南","后黎朝",3,[["vietnam",1]],["VN"]],["mac","东南亚",1527,1592,"越南","莫朝",2,[["vietnam",1]],["VN"]],["later-le-b","东南亚",1533,1788,"越南","后黎朝",3,[["vietnam",1]],["VN"]],["tay-son","东南亚",1778,1802,"越南","西山朝",2,[["vietnam",1]],["VN"]],["nguyen","东南亚",1802,1883,"越南","阮朝",3,[["vietnam",1]],["VN"]],["french-vietnam","东南亚",1883,1945,"法国","法属印度支那统治当局",3,[["vietnam",1]],["VN"]],["vietnam-drv","东南亚",1945,1976,"越南","越南民主共和国",3,[["vietnam",1]],["VN"]],["vietnam-south","东南亚",1955,1975,"越南","越南共和国",2,[["vietnam",1]],["VN"]],["vietnam","东南亚",1976,2027,"越南","越南社会主义共和国",3,[["vietnam",1]],["VN"]],["lan-xang","东南亚",1353,1707,"澜沧","澜沧王国",2,[["lao",1]],["LA"]],["luang-prabang","东南亚",1707,1893,"琅勃拉邦","琅勃拉邦王国",1,[["lao",1]],["LA"]],["vientiane","东南亚",1707,1828,"万象","万象王国",1,[["lao",1]],["LA"]],["french-laos","东南亚",1893,1953,"法国","老挝保护国",2,[["lao",1]],["LA"]],["laos-kingdom","东南亚",1953,1975,"老挝","老挝王国",2,[["lao",1]],["LA"]],["laos","东南亚",1975,2027,"老挝","老挝人民民主共和国",2,[["lao",1]],["LA"]],["spanish-philippines","东南亚",1565,1898,"西班牙","西属东印度群岛",2,[["filipino",5],["southeast",2]],["PH"]],["us-philippines-a","东南亚",1898,1942,"美国","菲律宾殖民及自治政府",2,[["filipino",1]],["PH"]],["japan-philippines","东南亚",1942,1945,"日本","日本军政当局",2,[["filipino",1]],["PH"]],["us-philippines-b","东南亚",1945,1946,"美国","菲律宾自治政府",2,[["filipino",1]],["PH"]],["philippines","东南亚",1946,2027,"菲律宾","菲律宾共和国",3,[["filipino",1]],["PH"]],["british-malaya","东南亚",1874,1957,"英国","马来亚统治当局",2,[["indoModern",1]],["MY"]],["malaya","东南亚",1957,1963,"马来亚","马来亚联合邦",2,[["indoModern",1]],["MY"]],["malaysia","东南亚",1963,2027,"马来西亚","马来西亚联邦",3,[["indoModern",1]],["MY"]],["british-singapore","东南亚",1819,1963,"英国","新加坡殖民政府",1,[["indoModern",2],["chinaModern",3]],["SG"]],["singapore","东南亚",1965,2027,"新加坡","新加坡共和国",1,[["indoModern",2],["chinaModern",3]],["SG"]],["dmt","东非",-800,-400,"达蒙特","达蒙特王国",1,[["early",1]],["ET"]],["aksum","东非",100,940,"阿克苏姆","阿克苏姆王国",2,[["eastafrica",1]],["ET","ER"]],["zagwe","东非",1137,1270,"埃塞俄比亚","扎格维王朝",2,[["eastafrica",1]],["ET"]],["ethiopia-solomonic-a","东非",1270,1936,"埃塞俄比亚","所罗门王朝",3,[["eastafrica",1]],["ET"]],["italian-east-africa","东非",1936,1941,"意大利","意属东非",2,[["eastafrica",1]],["ET","ER"]],["ethiopia-solomonic-b","东非",1941,1974,"埃塞俄比亚","所罗门王朝",3,[["eastafrica",1]],["ET"]],["ethiopia-derg","东非",1974,1987,"埃塞俄比亚","德尔格政权",3,[["eastafrica",1]],["ET"]],["ethiopia-pdr","东非",1987,1991,"埃塞俄比亚","埃塞俄比亚人民民主共和国",3,[["eastafrica",1]],["ET"]],["ethiopia-transition","东非",1991,1995,"埃塞俄比亚","过渡政府",3,[["eastafrica",1]],["ET"]],["ethiopia","东非",1995,2027,"埃塞俄比亚","埃塞俄比亚联邦民主共和国",3,[["eastafrica",1]],["ET"]],["kilwa","东非",1100,1505,"基尔瓦","基尔瓦苏丹国",2,[["swahili",1]],["TZ"]],["zanzibar-sultanate","东非",1856,1890,"桑给巴尔","桑给巴尔苏丹国",1,[["swahili",6],["west",1]],["TZ"]],["zanzibar-protectorate","东非",1890,1963,"英国","桑给巴尔保护国",1,[["swahili",6],["west",1]],["TZ"]],["buganda","东非",1400,1894,"布干达","布干达王国",2,[["eastafrica",1]],["UG"]],["rwanda-kingdom","东非",1700,1897,"卢旺达","卢旺达王国",1,[["eastafrica",1]],["RW"]],["burundi-kingdom","东非",1680,1896,"布隆迪","布隆迪王国",1,[["eastafrica",1]],["BI"]],["german-east-africa","东非",1885,1918,"德国","德属东非",3,[["eastafrica",3],["swahili",2]],["TZ","RW","BI"]],["british-tanganyika","东非",1919,1961,"英国","坦噶尼喀托管政府",3,[["swahili",3],["eastafrica",2]],["TZ"]],["british-kenya","东非",1895,1963,"英国","英属东非及肯尼亚殖民政府",2,[["eastafrica",1]],["KE"]],["british-uganda","东非",1894,1962,"英国","乌干达保护国",2,[["eastafrica",1]],["UG"]],["kenya","东非",1963,2027,"肯尼亚","肯尼亚共和国",3,[["eastafrica",1]],["KE"]],["uganda","东非",1962,2027,"乌干达","乌干达共和国",3,[["eastafrica",1]],["UG"]],["tanganyika","东非",1961,1964,"坦噶尼喀","坦噶尼喀独立政权",2,[["swahili",3],["eastafrica",2]],["TZ"]],["tanzania","东非",1964,2027,"坦桑尼亚","坦桑尼亚联合共和国",3,[["swahili",3],["eastafrica",2]],["TZ"]],["rwanda","东非",1962,2027,"卢旺达","卢旺达共和国",2,[["eastafrica",1]],["RW"]],["burundi","东非",1962,2027,"布隆迪","布隆迪独立政权",2,[["eastafrica",1]],["BI"]],["ghana-empire","西非",300,1200,"加纳","加纳帝国",3,[["africa",1]],["MR","ML"]],["mali","西非",1230,1600,"马里","马里帝国",4,[["africa",8],["west",1]],["ML","GN"]],["songhay","西非",1464,1591,"桑海","桑海帝国",3,[["africa",8],["west",1]],["ML","NE"]],["benin","西非",1180,1897,"贝宁","贝宁王国",2,[["africa",1]],["NG"]],["oyo","西非",1400,1896,"奥约","奥约帝国",2,[["africa",1]],["NG"]],["asante","西非",1701,1901,"阿散蒂","阿散蒂帝国",2,[["africa",1]],["GH"]],["dahomey","西非",1600,1894,"达荷美","达荷美王国",2,[["africa",1]],["BJ"]],["sokoto","西非",1804,1903,"索科托","索科托哈里发国",3,[["africa",7],["west",1]],["NG"]],["segu","西非",1712,1861,"塞古","班巴拉王国",2,[["africa",1]],["ML"]],["massina","西非",1818,1862,"马西纳","马西纳帝国",2,[["africa",1]],["ML"]],["tukulor","西非",1848,1893,"图库勒","图库勒帝国",2,[["africa",1]],["ML","SN"]],["wassoulou","西非",1878,1898,"瓦苏卢","瓦苏卢帝国",2,[["africa",1]],["GN"]],["british-gold-coast","西非",1874,1957,"英国","黄金海岸殖民政府",2,[["africa",1]],["GH"]],["british-nigeria","西非",1900,1960,"英国","尼日利亚殖民政府",3,[["africa",1]],["NG"]],["french-west-africa","西非",1895,1960,"法国","法属西非",4,[["africa",1]],["ML","SN","GN","BJ","NE","BF"]],["liberia","西非",1847,2027,"利比里亚","利比里亚共和国",1,[["africa",1]],["LR"]],["ghana","西非",1957,2027,"加纳","加纳独立政权",2,[["africa",1]],["GH"]],["nigeria","西非",1960,2027,"尼日利亚","尼日利亚独立政权",4,[["africa",1]],["NG"]],["mali-modern","西非",1960,2027,"马里","马里共和国",2,[["africa",1]],["ML"]],["senegal","西非",1960,2027,"塞内加尔","塞内加尔共和国",2,[["africa",1]],["SN"]],["monte-alban","美洲",-500,750,"蒙特阿尔班","萨波特克城邦",2,[["americaEarly",1]],["MX"]],["tikal","美洲",292,869,"蒂卡尔","蒂卡尔王国",2,[["americaEarly",1]],["GT"]],["calakmul","美洲",431,909,"卡拉克穆尔","卡恩王朝",2,[["americaEarly",1]],["MX"]],["teotihuacan","美洲",100,650,"特奥蒂瓦坎","特奥蒂瓦坎政权",3,[["americaEarly",1]],["MX"]],["chichen-itza","美洲",600,1100,"奇琴伊察","奇琴伊察政权",2,[["americaEarly",1]],["MX"]],["mayapan","美洲",1220,1441,"玛雅潘","玛雅潘政权",2,[["americaEarly",1]],["MX"]],["tenochtitlan","美洲",1325,1428,"特诺奇蒂特兰","特诺奇蒂特兰城邦",2,[["americaEarly",1]],["MX"]],["aztec","美洲",1428,1521,"阿兹特克","三方同盟",3,[["americaEarly",1]],["MX"]],["tiwanaku","美洲",500,1000,"蒂瓦纳库","蒂瓦纳库政权",2,[["andes",1]],["BO"]],["wari","美洲",600,1000,"瓦里","瓦里政权",2,[["andes",1]],["PE"]],["chimu","美洲",900,1470,"奇穆","奇穆王国",2,[["andes",1]],["PE"]],["inca","美洲",1438,1533,"印加","印加帝国",4,[["andes",1]],["PE","BO","EC"]],["neo-inca","美洲",1537,1572,"印加","比尔卡班巴政权",1,[["andes",1]],["PE"]],["spanish-new-spain","美洲",1535,1821,"西班牙","新西班牙总督辖区",4,[["spanish",7],["americaEarly",3]],["MX","GT"]],["spanish-peru","美洲",1542,1824,"西班牙","秘鲁总督辖区",4,[["spanish",6],["andes",4]],["PE"]],["portuguese-brazil","美洲",1530,1815,"葡萄牙","巴西殖民政府",4,[["brazil",1]],["BR"]],["portugal-brazil","美洲",1815,1822,"葡萄牙巴西","葡萄牙巴西阿尔加维联合王国",3,[["brazil",1]],["BR"]],["brazil-empire","美洲",1822,1889,"巴西","巴西帝国",4,[["brazil",1]],["BR"]],["brazil-republic","美洲",1889,1930,"巴西","巴西第一共和国",4,[["brazil",1]],["BR"]],["british-america","美洲",1607,1776,"英国","英属北美殖民政府",3,[["north",1]],["US"]],["us-confederation","美洲",1776,1789,"美国","美利坚合众国（邦联制）",3,[["north",1]],["US"]],["usa","美洲",1789,2027,"美国","美利坚合众国",5,[["north",8],["spanish",1]],["US"]],["new-france","美洲",1608,1763,"法国","新法兰西殖民政府",2,[["french",1]],["CA"]],["british-canada","美洲",1763,1867,"英国","英属北美殖民政府",2,[["north",4],["french",1]],["CA"]],["canada","美洲",1867,2027,"加拿大","加拿大联邦",3,[["north",4],["french",1]],["CA"]],["mexico-empire-1","美洲",1821,1823,"墨西哥","墨西哥第一帝国",3,[["spanish",7],["americaEarly",3]],["MX"]],["mexico-republic-a","美洲",1823,1864,"墨西哥","墨西哥共和国",3,[["spanish",7],["americaEarly",3]],["MX"]],["mexico-empire-2","美洲",1864,1867,"墨西哥","墨西哥第二帝国",2,[["spanish",7],["americaEarly",3]],["MX"]],["mexico-republic-b","美洲",1867,2027,"墨西哥","墨西哥共和国",4,[["spanish",7],["americaEarly",3]],["MX"]],["peru","美洲",1821,2027,"秘鲁","秘鲁共和国",3,[["spanish",6],["andes",4]],["PE"]],["bolivia","美洲",1825,2027,"玻利维亚","玻利维亚独立政权",2,[["spanish",5],["andes",5]],["BO"]],["chile","美洲",1818,2027,"智利","智利共和国",3,[["spanish",1]],["CL"]],["gran-colombia","美洲",1819,1831,"大哥伦比亚","哥伦比亚共和国",3,[["spanish",1]],["CO","VE","EC"]],["new-granada","美洲",1831,1858,"新格拉纳达","新格拉纳达共和国",2,[["spanish",1]],["CO"]],["granadine-confederation","美洲",1858,1863,"格拉纳达","格拉纳达邦联",2,[["spanish",1]],["CO"]],["united-colombia","美洲",1863,1886,"哥伦比亚","哥伦比亚合众国",2,[["spanish",1]],["CO"]],["colombia","美洲",1886,2027,"哥伦比亚","哥伦比亚共和国",3,[["spanish",1]],["CO"]],["argentina","美洲",1816,2027,"阿根廷","阿根廷独立政权",3,[["spanish",1]],["AR"]],["haiti","美洲",1804,2027,"海地","海地独立政权",2,[["africa",5],["french",2]],["HT"]],["hawaii","大洋洲",1810,1893,"夏威夷","夏威夷王国",1,[["ocean",1]],["US"]],["hawaii-republic","大洋洲",1894,1898,"夏威夷","夏威夷共和国",1,[["ocean",3],["north",1]],["US"]],["tonga","大洋洲",1845,2027,"汤加","汤加王国",1,[["ocean",1]],["TO"]],["new-south-wales","大洋洲",1788,1901,"英国","澳大利亚殖民政府",2,[["north",1]],["AU"]],["australia","大洋洲",1901,2027,"澳大利亚","澳大利亚联邦",3,[["north",1]],["AU"]],["british-nz","大洋洲",1840,1907,"英国","新西兰殖民政府",1,[["north",3],["ocean",1]],["NZ"]],["nz-dominion","大洋洲",1907,1947,"新西兰","新西兰自治领",1,[["north",3],["ocean",1]],["NZ"]],["new-zealand","大洋洲",1947,2027,"新西兰","新西兰独立政权",1,[["north",3],["ocean",1]],["NZ"]],["samoa","大洋洲",1962,2027,"萨摩亚","萨摩亚独立国",1,[["ocean",1]],["WS"]],["fiji","大洋洲",1970,2027,"斐济","斐济独立政权",1,[["ocean",1]],["FJ"]],["roman-maghreb-empire","北非",-27,439,"罗马","罗马帝国",3,[["mediterranean",1]],["TN","DZ"]],["herodian-judaea","西亚",-37,6,"犹太","希律王朝（罗马附属政权）",1,[["hebrew",1]],["IL","PS"]],["roman-judaea","西亚",6,135,"罗马","罗马帝国（犹太行省）",1,[["hebrew",1]],["IL","PS"]],["syria-palaestina","西亚",135,395,"罗马","罗马帝国（叙利亚巴勒斯坦行省）",1,[["hebrew",1]],["IL","PS"]],["mecca-quraysh","西亚",450,630,"麦加","古莱什部族政权",1,[["west",1]],["SA"]],["medina-early","西亚",622,632,"麦地那","早期穆斯林政权",1,[["west",1]],["SA"]],["hanover","欧洲",1814,1866,"汉诺威","汉诺威王国",2,[["europe",1]],["DE"]],["urbino","欧洲",1443,1631,"乌尔比诺","乌尔比诺公国",1,[["italian",1]],["IT"]],["salzburg","欧洲",1328,1803,"神圣罗马帝国","萨尔茨堡采邑总主教区",1,[["europe",1]],["AT"]],["finland-grand-duchy","欧洲",1809,1917,"俄罗斯","芬兰大公国",2,[["scandinavian",1]],["FI"]],["finland","欧洲",1917,2027,"芬兰","芬兰共和国",2,[["scandinavian",1]],["FI"]],["iceland-commonwealth","欧洲",930,1262,"冰岛","冰岛自由邦",1,[["scandinavian",1]],["IS"]],["iceland-denmark","欧洲",1523,1918,"丹麦","丹麦王国",1,[["scandinavian",1]],["IS"]],["iceland-kingdom","欧洲",1918,1944,"冰岛","冰岛王国",1,[["scandinavian",1]],["IS"]],["iceland","欧洲",1944,2027,"冰岛","冰岛共和国",1,[["scandinavian",1]],["IS"]],["romania-principalities","欧洲",1859,1881,"罗马尼亚","罗马尼亚联合公国",2,[["europe",1]],["RO"]],["romania-kingdom","欧洲",1881,1947,"罗马尼亚","罗马尼亚王国",2,[["europe",1]],["RO"]],["romania-socialist","欧洲",1947,1989,"罗马尼亚","罗马尼亚社会主义政权",2,[["europe",1]],["RO"]],["romania","欧洲",1989,2027,"罗马尼亚","罗马尼亚共和国",2,[["europe",1]],["RO"]],["bulgaria-1","欧洲",681,1018,"保加利亚","保加利亚第一帝国",2,[["europe",1]],["BG"]],["bulgaria-2","欧洲",1185,1396,"保加利亚","保加利亚第二帝国",2,[["europe",1]],["BG"]],["bulgaria-principality","欧洲",1878,1908,"保加利亚","保加利亚公国",2,[["europe",1]],["BG"]],["bulgaria-kingdom","欧洲",1908,1946,"保加利亚","保加利亚王国",2,[["europe",1]],["BG"]],["bulgaria-socialist","欧洲",1946,1990,"保加利亚","保加利亚人民共和国",2,[["europe",1]],["BG"]],["bulgaria","欧洲",1990,2027,"保加利亚","保加利亚共和国",2,[["europe",1]],["BG"]],["serbia","欧洲",2006,2027,"塞尔维亚","塞尔维亚共和国",2,[["europe",1]],["RS"]],["croatia","欧洲",1991,2027,"克罗地亚","克罗地亚共和国",2,[["europe",1]],["HR"]],["slovenia","欧洲",1991,2027,"斯洛文尼亚","斯洛文尼亚共和国",1,[["europe",1]],["SI"]],["albania-kingdom","欧洲",1928,1939,"阿尔巴尼亚","阿尔巴尼亚王国",1,[["europe",1]],["AL"]],["albania-socialist","欧洲",1946,1991,"阿尔巴尼亚","阿尔巴尼亚社会主义政权",1,[["europe",1]],["AL"]],["albania","欧洲",1991,2027,"阿尔巴尼亚","阿尔巴尼亚共和国",1,[["europe",1]],["AL"]],["lithuania-grand-duchy","欧洲",1236,1569,"立陶宛","立陶宛大公国",2,[["europe",1]],["LT"]],["lithuania-rep-a","欧洲",1918,1940,"立陶宛","立陶宛共和国",1,[["europe",1]],["LT"]],["lithuania","欧洲",1990,2027,"立陶宛","立陶宛共和国",1,[["europe",1]],["LT"]],["latvia","欧洲",1991,2027,"拉脱维亚","拉脱维亚共和国",1,[["europe",1]],["LV"]],["estonia","欧洲",1991,2027,"爱沙尼亚","爱沙尼亚共和国",1,[["europe",1]],["EE"]],["belarus","欧洲",1991,2027,"白俄罗斯","白俄罗斯共和国",2,[["russian",1]],["BY"]],["ukraine","欧洲",1991,2027,"乌克兰","乌克兰独立政权",3,[["russian",1]],["UA"]],["afrighid","西亚",305,995,"花剌子模","阿弗里格王朝",2,[["persian",1]],["UZ"]],["syria-mandate","西亚",1920,1946,"法国","叙利亚及黎巴嫩托管当局",2,[["west",1]],["SY","LB"]],["syria-republic-a","西亚",1946,1958,"叙利亚","叙利亚共和国",2,[["west",1]],["SY"]],["united-arab-republic","西亚",1958,1961,"阿拉伯联合共和国","阿拉伯联合共和国",3,[["west",1]],["SY"]],["syria","西亚",1961,2027,"叙利亚","叙利亚阿拉伯共和国",2,[["west",1]],["SY"]],["lebanon","西亚",1943,2027,"黎巴嫩","黎巴嫩共和国",2,[["west",1]],["LB"]],["transjordan","西亚",1921,1946,"英国","外约旦托管政权",1,[["west",1]],["JO"]],["jordan","西亚",1946,2027,"约旦","约旦哈希姆王国",2,[["west",1]],["JO"]],["oman","西亚",1749,2027,"阿曼","阿曼苏丹政权",2,[["west",1]],["OM"]],["yemen-kingdom","西亚",1918,1962,"也门","也门穆塔瓦基利亚王国",2,[["west",1]],["YE"]],["yemen-north","西亚",1962,1990,"也门","阿拉伯也门共和国",2,[["west",1]],["YE"]],["yemen-south","西亚",1967,1990,"也门","南也门共和国",1,[["west",1]],["YE"]],["yemen","西亚",1990,2027,"也门","也门共和国",2,[["west",1]],["YE"]],["a-uae","西亚",1971,2027,"阿联酋","阿拉伯联合酋长国",1,[["west",1]],["AE"]],["georgia","西亚",1991,2027,"格鲁吉亚","格鲁吉亚独立政权",1,[["georgian",1]],["GE"]],["armenia","西亚",1991,2027,"亚美尼亚","亚美尼亚共和国",1,[["armenian",1]],["AM"]],["uzbekistan","西亚",1991,2027,"乌兹别克斯坦","乌兹别克斯坦共和国",2,[["persian",1]],["UZ"]],["kazakhstan","西亚",1991,2027,"哈萨克斯坦","哈萨克斯坦共和国",2,[["kazakh",1]],["KZ"]],["durrani","西亚",1747,1823,"阿富汗","杜兰尼帝国",3,[["persian",1]],["AF"]],["afghanistan-kingdom","西亚",1926,1973,"阿富汗","阿富汗王国",2,[["persian",1]],["AF"]],["italian-libya","北非",1911,1943,"意大利","意属利比亚",2,[["west",1]],["LY"]],["libya-kingdom","北非",1951,1969,"利比亚","利比亚王国",2,[["west",1]],["LY"]],["libya-republic","北非",1969,1977,"利比亚","阿拉伯利比亚共和国",2,[["west",1]],["LY"]],["libya-jamahiriya","北非",1977,2011,"利比亚","利比亚民众国",2,[["west",1]],["LY"]],["libya","北非",2011,2027,"利比亚","利比亚过渡及国家政权",2,[["west",1]],["LY"]],["anglo-egyptian-sudan","北非",1899,1956,"英埃共管","英埃共管苏丹",2,[["west",1]],["SD"]],["sudan","北非",1956,2027,"苏丹","苏丹共和国",2,[["west",1]],["SD"]],["sierra-leone","西非",1961,2027,"塞拉利昂","塞拉利昂独立政权",1,[["africa",1]],["SL"]],["guinea","西非",1958,2027,"几内亚","几内亚共和国",1,[["africa",1]],["GN"]],["ivory-coast","西非",1960,2027,"科特迪瓦","科特迪瓦共和国",2,[["africa",1]],["CI"]],["burkina-faso","西非",1960,1984,"上沃尔特","上沃尔特共和国",1,[["africa",1]],["BF"]],["niger","西非",1960,2027,"尼日尔","尼日尔共和国",1,[["africa",1]],["NE"]],["benin-modern","西非",1960,1975,"达荷美","达荷美共和国",1,[["africa",1]],["BJ"]],["ecuador","美洲",1830,2027,"厄瓜多尔","厄瓜多尔共和国",2,[["spanish",1]],["EC"]],["venezuela","美洲",1830,2027,"委内瑞拉","委内瑞拉独立政权",3,[["spanish",1]],["VE"]],["uruguay","美洲",1828,2027,"乌拉圭","乌拉圭共和国",1,[["spanish",1]],["UY"]],["paraguay","美洲",1811,2027,"巴拉圭","巴拉圭共和国",1,[["spanish",1]],["PY"]],["cuba-spanish","美洲",1511,1898,"西班牙","古巴殖民政府",2,[["spanish",1]],["CU"]],["cuba","美洲",1902,2027,"古巴","古巴共和国",2,[["spanish",1]],["CU"]],["jamaica-british","美洲",1655,1962,"英国","牙买加殖民政府",1,[["north",1]],["JM"]],["jamaica","美洲",1962,2027,"牙买加","牙买加独立政权",1,[["africa",1]],["JM"]],["guatanemala","美洲",1847,2027,"危地马拉","危地马拉共和国",2,[["spanish",1]],["GT"]],["el-salvador","美洲",1841,2027,"萨尔瓦多","萨尔瓦多共和国",1,[["spanish",1]],["SV"]],["nicaragua","美洲",1838,2027,"尼加拉瓜","尼加拉瓜共和国",1,[["spanish",1]],["NI"]],["costa-rica","美洲",1838,2027,"哥斯达黎加","哥斯达黎加共和国",1,[["spanish",1]],["CR"]],["panama","美洲",1903,2027,"巴拿马","巴拿马共和国",1,[["spanish",1]],["PA"]],["kuru","南亚",-1000,-600,"俱卢","俱卢政权",2,[["india",1]],["IN"]],["panchala","南亚",-800,-350,"般遮罗","般遮罗政权",2,[["india",1]],["IN"]],["videha","南亚",-800,-500,"毗提诃","毗提诃王国",2,[["india",1]],["IN"]],["kosala","南亚",-600,-400,"拘萨罗","拘萨罗王国",2,[["india",1]],["IN"]],["vatsa","南亚",-600,-323,"跋蹉","跋蹉王国",2,[["india",1]],["IN"]],["avanti","南亚",-600,-350,"阿槃提","阿槃提王国",2,[["india",1]],["IN"]],["burkina-faso-renamed","西非",1984,2027,"布基纳法索","布基纳法索政权",1,[["africa",1]],["BF"]],["benin-modern-renamed","西非",1975,2027,"贝宁","贝宁共和国",1,[["africa",1]],["BJ"]],["uar-egypt","北非",1958,1971,"阿拉伯联合共和国","阿拉伯联合共和国",3,[["west",1]],["EG"]],["egypt-arab-republic","北非",1971,2027,"埃及","阿拉伯埃及共和国",3,[["west",1]],["EG"]],["brazil-vargas-provisional","美洲",1930,1934,"巴西","瓦加斯临时政府",4,[["brazil",1]],["BR"]],["brazil-vargas-constitutional","美洲",1934,1937,"巴西","瓦加斯宪政政府",4,[["brazil",1]],["BR"]],["brazil-new-state","美洲",1937,1945,"巴西","新国家政权",4,[["brazil",1]],["BR"]],["brazil-republic-postwar","美洲",1945,1964,"巴西","巴西共和国",4,[["brazil",1]],["BR"]],["brazil-military","美洲",1964,1985,"巴西","军事政权",4,[["brazil",1]],["BR"]],["brazil-new-republic","美洲",1985,2027,"巴西","巴西新共和国",4,[["brazil",1]],["BR"]]];
+const HISTORY_CONTEXTS=[["jomon","东亚",-14000,-300,"日本列岛","绳文时代",2,"early","JP"],["yayoi","东亚",-300,300,"日本列岛","弥生时代",2,"early","JP"],["mycenaean-context","欧洲",-1600,-1100,"希腊地区","迈锡尼时期",2,"mediterranean","GR"],["greek-dark-context","欧洲",-1100,-800,"希腊地区","黑暗时期",2,"mediterranean","GR"],["china-neolithic","东亚",-10000,-2000,"东亚","新石器时代",3,"early","CN"],["china-early-bronze","东亚",-2000,-1600,"东亚","早期青铜时代",3,"early","CN"],["indus-context","南亚",-2600,-1900,"南亚","印度河文明",3,"early","IN"],["vedic-context","南亚",-1500,-600,"南亚","吠陀时期",2,"india","IN"],["europe-bronze","欧洲",-3000,-800,"欧洲","青铜时代",3,"early",""],["east-african-early","东非",-3300,100,"东非","早期社会（政权不详）",2,"early",""],["west-african-early","西非",-3300,300,"西非","早期社会（政权不详）",2,"early",""],["mesoamerican-formative","美洲",-1500,250,"美洲","前古典时期（政权不详）",2,"early",""],["andean-formative","美洲",-1500,100,"美洲","早期社会（政权不详）",2,"early",""],["southeast-early","东南亚",-3300,100,"东南亚","早期社会（政权不详）",2,"early",""],["oceanian-early","大洋洲",-3300,1795,"大洋洲","早期社会（政权不详）",2,"early",""]];
+const HISTORY_DISPLAY_PERIODS={"japan-court":"@period","egypt-early":"早王朝时期","egypt-old":"古王国时期","egypt-middle":"中王国时期","egypt-new":"新王国时期","roman-kings":"王政时期"};
+const HISTORY_PERSON_OVERRIDES={"87213451893":["俄罗斯","俄罗斯帝国","PL",""],"41390116273":["叙拉古","叙拉古城邦","IT",""],"82165369403":["普鲁士","普鲁士王国","DE",""],"82316088548":["普鲁士","普鲁士王国","DE",""],"86696014945":["奥地利","奥地利帝国","AT",""],"84853351951":["华沙公国","华沙公国","PL",""],"91508222040":["英国","桑给巴尔保护国","TZ",""],"85466308853":["汉诺威","汉诺威王国","DE",""],"75374688100":["佛罗伦萨","佛罗伦萨共和国","IT",""],"75937021400":["佛罗伦萨","佛罗伦萨共和国","IT",""],"78123519997":["佛罗伦萨","佛罗伦萨公国","IT",""],"70927752799":["佛罗伦萨","佛罗伦萨共和国","IT",""],"76132107992":["乌尔比诺","乌尔比诺公国","IT",""],"75788770979":["佛罗伦萨","佛罗伦萨共和国","IT",""],"83150908241":["神圣罗马帝国","萨尔茨堡采邑总主教区","AT",""],"78128519794":["英格兰","英格兰王国","GB",""],"37041506715":["鲁","鲁国（东周诸侯）","CN",""],"56415250727":["麦加","古莱什部族政权","SA",""],"38313557718":["雅典","雅典城邦","GR",""],"38991290400":["雅典","雅典城邦","GR",""],"39723547474":["斯塔吉拉","斯塔吉拉城邦","GR",""],"27440815283":["埃及","新王国政权","EG","新王国时期"]};
+// Historical years use BCE negatives with no year zero. Runtime years are astronomical.
+const historyYear=y=>y<0?y+1:y;
+const HISTORY_SIZE_WEIGHTS=[0,1,3,8,20,50];
+const HISTORY_REGIONS=new Map();
+const HISTORY_BY_ID=new Map();
+const HISTORY_BY_TERRITORY=new Map();
+for(const row of HISTORY_ROWS){
+ const [id,region,from,to,nation,era,size,cultures,codes,ranges]=row;
+ const p={kind:'state',id,region,from:historyYear(from),to:historyYear(to),nation,era,weight:HISTORY_SIZE_WEIGHTS[size],cultures,territories:codes,ranges:ranges??{}};
+ HISTORY_BY_ID.set(id,p);
+ if(!HISTORY_REGIONS.has(region))HISTORY_REGIONS.set(region,[]);
+ HISTORY_REGIONS.get(region).push(p);
+ for(const code of codes){if(!HISTORY_BY_TERRITORY.has(code))HISTORY_BY_TERRITORY.set(code,[]);HISTORY_BY_TERRITORY.get(code).push(p);}
+}
+const HISTORY_CONTEXT_REGIONS=new Map();
+for(const [id,region,from,to,area,period,size,key,code] of HISTORY_CONTEXTS){
+ const context={kind:'context',id,region,from:historyYear(from),to:historyYear(to),area,period,nation:'',era:period,weight:HISTORY_SIZE_WEIGHTS[size],cultures:[[key,1]],territories:code?[code]:[]};
+ HISTORY_BY_ID.set(id,context);
+ if(!HISTORY_CONTEXT_REGIONS.has(region))HISTORY_CONTEXT_REGIONS.set(region,[]);
+ HISTORY_CONTEXT_REGIONS.get(region).push(context);
+}
+const historyOptionsCache=new Map();
+const polityActive=(p,year)=>year>=p.from&&year<p.to;
+function historyCulture(key,year){
+ if(key.startsWith('china'))return year<500?'chinaEarly':year<1949?'chinaImperial':'chinaModern';
+ if(key==='persian'&&year<650)return 'iran';
+ if(key==='khmer'&&year<1800)return 'southeast';
+ if(key==='burmese'&&year<1500)return 'southeast';
+ if(key==='southasiaMuslim'&&year<1100)return 'india';
+ return key;
+}
+function birthPolityOptions(region,year){
+ const cacheKey=region+':'+year;
+ if(historyOptionsCache.has(cacheKey))return historyOptionsCache.get(cacheKey);
+ const rows=(HISTORY_REGIONS.get(region)??[]).filter(p=>polityActive(p,year));
+ if(historyOptionsCache.size>=4096)historyOptionsCache.delete(historyOptionsCache.keys().next().value);
+ historyOptionsCache.set(cacheKey,rows);
+ return rows;
+}
+function selectBirthPolity(region,year,id){
+ const options=birthPolityOptions(region,year).concat((HISTORY_CONTEXT_REGIONS.get(region)??[]).filter(p=>polityActive(p,year)));if(!options.length)return null;
+ const chosen=weighted(options.map(p=>[p.weight,p]),randomFor(id,0x57a7e919));
+ const culture=weighted(chosen.cultures.map(([key,weight])=>[weight,historyCulture(key,year)]),randomFor(id,0x57a7e91a));
+ return {kind:chosen.kind,area:chosen.area,id:chosen.id,nation:chosen.nation,era:chosen.era,key:culture,code:chosen.territories[0]??''};
+}
+function polityNamePlace(polity,fallback){
+ if(!polity)return fallback;
+ if(polity.kind==='context')return polity.area;
+ if(polity.key==='roman')return '意大利半岛';
+ if(polity.key==='mediterranean')return '地中海北岸';
+ if(polity.key==='americaEarly')return /tikal|calakmul|chichen|mayapan/.test(polity.id)?'中美洲':'墨西哥高原';
+ if(polity.key==='eastafrica'&&/ethiopia|aksum|zagwe/.test(polity.id))return '埃塞俄比亚高原';
+ if(polity.key==='africa'&&/ghana-empire|mali|songhay|sokoto|segu|massina|tukulor|wassoulou/.test(polity.id))return '萨赫勒文化';
+ if(polity.key==='africa'&&/oyo|benin|dahomey/.test(polity.id))return '几内亚湾文化';
+ if(polity.key==='africa'&&/asante|gold-coast|ghana$/.test(polity.id))return '阿坎文化';
+ if(polity.key==='russian')return '东欧平原';
+ return fallback;
+}
+// Keep the author's broad country/period when finer territory matching is ambiguous.
+// This is a regional label, not a claim that a particular city belonged to a state.
+function coarseHistoricalOrigin(identity,reason){
+ const code=identity.historical?.country,year=identity.birth;
+ const nation=NATIONS[code];
+ const [name,tl,later,from]=nation??[identity.place,NATION_ALIAS[code]??code];
+ const rows=NATION_TL[tl];
+ const entry=rows?.findLast(([start])=>year>=historyYear(start));
+ const label=entry?.[1]??(year<-3000?PREHISTORY(year):'');
+ return {nation:(later&&year>=historyYear(from)?later:name)||identity.region||'出生地区不详',
+   era:label==='黑暗时代'?'黑暗时期':label,
+   status:'broad-country-period',detailReason:reason};
+}
+const historicalOriginCache=new Map();
+function historicalOrigin(identity){
+ const cached=historicalOriginCache.get(identity.id);if(cached)return cached;
+ const exact=HISTORY_PERSON_OVERRIDES[identity.id];
+ if(exact){const result={nation:exact[0],era:exact[1],status:'biography-override'};historicalOriginCache.set(identity.id,result);return result;}
+ const h=identity.historical,code=h?.country,year=identity.birth;
+ const candidates=(HISTORY_BY_TERRITORY.get(code)??[]).filter(p=>{
+   if(!polityActive(p,year))return false;
+   const range=p.ranges[code];return !range||(year>=historyYear(range[0])&&year<historyYear(range[1]));
+ });
+ const pairs=new Map(candidates.map(p=>[p.nation+'\0'+p.era,p]));
+ let result;
+ if(pairs.size===1){const p=[...pairs.values()][0];result={nation:p.nation,era:p.era,status:'territory-year-inference'};}
+ else result=coarseHistoricalOrigin(identity,pairs.size>1?'multiple-polities':'no-polity-match');
+ historicalOriginCache.set(identity.id,result);return result;
+}
+// Era names are display text, not political names: never truncate 时期/时代.
+function historyPeriod(identity){
+ if(HISTORY_PERSON_OVERRIDES[identity.id])return '';
+ const code=identity.historical?.country||identity.birthPolity?.code||nationOf(identity);
+ const timeline=NATION_TL[NATIONS[code]?.[1]??code];
+ const entry=timeline?.findLast(([since])=>identity.birth>=historyYear(since));
+ const label=entry?.[1]??'';
+ return /时期$|时代$|文明$/.test(label)&&label!=='现代'?(label==='黑暗时代'?'黑暗时期':label):'';
+}
 function originOf(identity){
-  const code=nationOf(identity),year=identity.birth;
-  if(!code)return [identity.place,year<-3000?PREHISTORY(year):'史前时期'];
-  const nation=NATIONS[code],[name,tl,later,from]=nation??[identity.place,NATION_ALIAS[code]??code],rows=NATION_TL[tl];
-  if(!rows)return [name,''];
-  const entry=rows.findLast(([start])=>year>=start);
-  return [later&&year>=from?later:name,entry?entry[1]:year<-3000?PREHISTORY(year):'史前时期'];
+ const period=historyPeriod(identity);
+ if(identity.historical){const p=historicalOrigin(identity),display=HISTORY_PERSON_OVERRIDES[identity.id]?.[3];return [p.nation,display?'':p.nation===p.era?'':p.era,display||(p.status==='broad-country-period'?'':period)];}
+ if(identity.birthPolity?.kind==='context')return [identity.birthPolity.area,identity.birthPolity.era,''];
+ if(identity.birthPolity){const p=identity.birthPolity,display=HISTORY_DISPLAY_PERIODS[p.id];return [p.nation,display||p.nation===p.era?'':p.era,display?(display==='@period'?period:display):period];}
+ if(identity.birth<-3300)return [identity.region||'出生地区不详','史前时期',''];
+ const code=nationOf(identity);
+ const area=code==='GR'?'希腊地区':code==='JP'?'日本列岛':identity.region||'出生地区不详';
+ return [area,period||'政权不详',''];
 }
 
+// END HISTORY_V2
 const LOCAL_TIMELINES={
   china:[[-1600,'商代'],[-1046,'西周'],[-770,'东周'],[-221,'秦代'],[-206,'西汉'],[9,'新朝'],[25,'东汉'],[220,'三国时期'],[280,'西晋'],[317,'东晋与十六国'],[420,'南北朝'],[589,'隋代'],[618,'唐代'],[907,'五代十国'],[960,'宋辽金时期'],[1279,'元代'],[1368,'明代'],[1644,'清代'],[1912,'民国时期'],[1949,'现代']],
   japan:[[250,'古坟时期'],[592,'飞鸟时代'],[710,'奈良时代'],[794,'平安时代'],[1185,'镰仓时代'],[1333,'建武新政时期'],[1336,'室町时代'],[1573,'安土桃山时代'],[1603,'江户时代'],[1868,'明治时代'],[1912,'大正时代'],[1926,'昭和时代'],[1989,'平成时代'],[2019,'令和时代']],
@@ -8873,7 +9150,7 @@ function centuryLabel(year){
   if(year<=-9999)return '史前时期';
   return ''; // a bare century or millennium only repeats the birth year
 }
-function eraFor(person){const period=originOf(person)[1];return period||oldEraFor(person);}
+function eraFor(person){return [...new Set(originOf(person).slice(1).filter(Boolean))].join(' · ');}
 function oldEraFor(person){
   const country=person.historical?.country;
   const timeline=country?TIMELINE_BY_COUNTRY[country]:
@@ -8925,8 +9202,8 @@ PACK_KINDS.cn={name:'中国包',groups:null,weights:BASE_CARD_WEIGHTS,lon:105,sk
 PACK_KINDS.cnRare={name:'稀有中国包',groups:null,weights:[0,500,100,10,1],lon:105,sky:'rare',filter:{profiles:["chinaEarly", "chinaImperial", "chinaModern"],places:null,countries:["CN", "TW", "HK", "MO"]},shelf:'blue'};
 PACK_KINDS.jp={name:'日本包',groups:null,weights:BASE_CARD_WEIGHTS,lon:138,sky:'asia',filter:{profiles:["japan"],places:null,countries:["JP"]},shelf:'normal'};
 PACK_KINDS.jpRare={name:'稀有日本包',groups:null,weights:[0,500,100,10,1],lon:138,sky:'rare',filter:{profiles:["japan"],places:null,countries:["JP"]},shelf:'blue'};
-PACK_KINDS.kr={name:'韩国包',groups:null,weights:BASE_CARD_WEIGHTS,lon:127,sky:'asia',filter:{profiles:["korea"],places:null,countries:["KR"]},shelf:'normal'};
-PACK_KINDS.krRare={name:'稀有韩国包',groups:null,weights:[0,500,100,10,1],lon:127,sky:'rare',filter:{profiles:["korea"],places:null,countries:["KR"]},shelf:'blue'};
+PACK_KINDS.kr={name:'韩国包',groups:null,weights:BASE_CARD_WEIGHTS,lon:127,sky:'asia',filter:{profiles:["korea"],places:null,countries:["KR", "KP"]},shelf:'normal'};
+PACK_KINDS.krRare={name:'稀有韩国包',groups:null,weights:[0,500,100,10,1],lon:127,sky:'rare',filter:{profiles:["korea"],places:null,countries:["KR", "KP"]},shelf:'blue'};
 PACK_KINDS.in={name:'印度包',groups:null,weights:BASE_CARD_WEIGHTS,lon:78,sky:'asia',filter:{profiles:["india", "tamil"],places:null,countries:["IN"]},shelf:'normal'};
 PACK_KINDS.inRare={name:'稀有印度包',groups:null,weights:[0,500,100,10,1],lon:78,sky:'rare',filter:{profiles:["india", "tamil"],places:null,countries:["IN"]},shelf:'blue'};
 PACK_KINDS.pk={name:'巴基斯坦包',groups:null,weights:BASE_CARD_WEIGHTS,lon:70,sky:'asia',filter:{profiles:["southasiaMuslim"],places:null,countries:["PK"]},shelf:'normal'};
@@ -11905,7 +12182,7 @@ function formatRemaining(months){
 }
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function birthplaceMarkup(p){
-  return `<bdi>出生于${safe(p.nation||p.place)}</bdi>`;
+  return `<bdi>${p.nation?.includes('不详')?'':'出生于'}${safe(p.nation||p.place||'出生地区不详')}</bdi>`;
 }
 function birthLabel(p){
   const hist=p.historical;
@@ -11922,10 +12199,19 @@ const views={home:byId('homeView'),result:byId('resultView'),binder:byId('binder
 const stage=byId('stage'),pouch=byId('pouch'),card=byId('personCard'),cardStage=byId('cardStage'),dialog=byId('dialog'),packWrap=byId('packWrap');
 let screen='home',viewed=null,resultSource='home',binderReturn=null,opening=false,binderFilter=false,binderTier=null,binderPage=0,returnFocus=null;
 const BINDER_PAGE=20;
-const baseBatchButton=byId('baseBatchButton'),BATCH_UNLOCK_LEVEL=20;
-const canBatchOpen=()=>save.level.lv>=BATCH_UNLOCK_LEVEL&&save.currentPack===BASIC_PACK&&shownCount(BASIC_PACK)>0;
-function updateBaseBatchButton(){baseBatchButton.hidden=!canBatchOpen();}
-let batchOpening=false,batchTimer=0,batchCue=null;
+const baseBatchButton=byId('baseBatchButton'),batchStopButton=byId('batchStopButton');
+const canBatchOpen=()=>shownCount(save.currentPack)>1;
+function positionBatchStop(){
+  if(screen==='home')baseBatchButton.after(batchStopButton);
+  else if(batchStopButton.parentNode!==document.body)document.body.append(batchStopButton);
+}
+function updateBaseBatchButton(){
+  positionBatchStop();
+  baseBatchButton.hidden=!canBatchOpen()||batchOpening;
+  baseBatchButton.textContent='连抽';
+  batchStopButton.hidden=!batchOpening;
+}
+let batchOpening=false,batchTimer=0,batchCue=null,batchPackKey=null,batchName='';
 const tierFilter=byId('tierFilter'),binderSortSelect=byId('binderSort'),binderStats=new Map();
 const binderSortLabels={
   zh:['图鉴排序','从高到低排序','最新收录','体质','智力','幸福','名气','相貌','运气','一生寿命'],
@@ -11994,7 +12280,7 @@ function show(target){
     clearTimeout(labelWarmTimer);
   }
   if(target==='home'&&screen!=='home'){pack3d.spin=1;pack3d.flyStart=0;}
-  screen=target;document.body.dataset.screen=target;
+  screen=target;document.body.dataset.screen=target;positionBatchStop();
   for(const key of Object.keys(views))views[key].hidden=key!==target;
   updateSharedDock(target);
   if(target!==previous){window.scrollTo(0,0);mainViewport.scrollTop=tabScroll[target]??0;}
@@ -12224,17 +12510,73 @@ function tearPoint(){
 }
 // Country and era packs: anyone born there (or then), at the pack's odds.
 // Exact duplicates are skipped, but the same person at a different age can still appear.
-function filterAccepts(f,identity){
-  if(f.from!==undefined&&(f.from!==null&&identity.birth<f.from||f.to!==null&&identity.birth>=f.to))return false;
-  if(f.countries&&!identity.historical){if(!f.countries.includes(nationOf(identity)))return false;} // ordinary people belong to the country on their card
-  else{
-    if(f.profiles&&!f.profiles.includes(identity.profile))return false;
-    if(f.places&&!f.places.includes(identity.place))return false;
-  }
-  if(f.female!==undefined&&identity.female!==f.female)return false;
-  if(f.age&&identity.maxAge<f.age[0])return false;
-  return true;
+// Every draw path, including retries and pity draws, keeps the pack's constraints.
+function packSearchError(){
+ const error=new Error('暂时没有找到符合这个卡包条件的角色，请重试。卡包尚未扣除。');
+ error.code='PACK_SEARCH_EXHAUSTED';return error;
 }
+function personFitsPack(kind,person){
+ if(!person||!Number.isInteger(person.tier))return false;
+ if(kind.famous){
+   if(!person.historical)return false;
+   if(![...kind.famous.regularTiers,4].includes(person.tier))return false;
+ }else if(!kind.weights?.[person.tier])return false;
+ if(kind.groups&&!kind.groups.includes(birthGroup(person)))return false;
+ if(kind.filter){
+   const f=kind.filter;
+   if(!filterAccepts(f,person))return false;
+   if(f.age&&(person.age<f.age[0]||person.age>f.age[1]))return false;
+   if(f.test&&!f.test(person))return false;
+ }
+ return true;
+}
+function drawFromPack(key,state=save.drama,lv=save.level.lv){
+ const kind=packKind(key);
+ for(let retry=0;retry<4;retry++){
+   const got=drawFromPackUnchecked(key,state,lv);
+   if(personFitsPack(kind,got?.person))return got;
+ }
+ throw packSearchError();
+}
+// Country/era filters are applied to named and ordinary people in exactly the same way.
+function filterAccepts(f,identity){
+ if(f.from!==undefined&&f.from!==null&&identity.birth<historyYear(f.from))return false;
+ if(f.to!==undefined&&f.to!==null&&identity.birth>=historyYear(f.to))return false;
+ if(f.countries){if(!f.countries.includes(nationOf(identity)))return false;}
+ else{
+   if(f.profiles&&!f.profiles.includes(identity.profile))return false;
+   if(f.places&&!f.places.includes(identity.place))return false;
+ }
+ if(f.female!==undefined&&identity.female!==f.female)return false;
+ if(f.age&&identity.maxAge<f.age[0])return false;
+ return true;
+}
+function filteredPackFallback(kind,owned){
+ const f=kind.filter;
+ // A finite, constrained last pass. It never substitutes a basic-pack card.
+ for(let tier=4;tier>=0;tier--){
+   if(!kind.weights[tier])continue;
+   const entries=HISTORICAL_TIERS[tier];if(!entries.length)continue;
+   const offset=Math.floor(Math.random()*entries.length);
+   for(let n=0;n<entries.length;n++){
+     const {identity,start,span}=entries[(offset+n)%entries.length][1];
+     if(!filterAccepts(f,identity))continue;
+     const low=Math.max(start,f.age?.[0]??0),high=Math.min(start+span-1,f.age?.[1]??identity.maxAge);
+     if(low>high)continue;
+     const p=snapshot(identity,low+Math.floor(Math.random()*(high-low+1)));
+     if(!owned.has(personKey(p))&&personFitsPack(kind,p))return p;
+   }
+ }
+ throw packSearchError();
+}
+function pendingPackFits(person,record){
+ if(!person||!record)return false;
+ const kind=packKind(record.pack??BASIC_PACK);
+ if(!personFitsPack(kind,person))return false;
+ if(!Array.isArray(record.rest)||record.rest.length!==packCards(record.pack??BASIC_PACK)-1)return false;
+ return (record.rest??[]).every(c=>personFitsPack(kind,loadPerson(c.key)));
+}
+
 // the ages worth trying for one person: inside the pack's age range when it has one
 function filterAges(f,identity,many){
   if(f.age){const lo=f.age[0],hi=Math.min(f.age[1],identity.maxAge);return Array.from({length:many?4:1},()=>lo+Math.floor(Math.random()*(hi-lo+1)));}
@@ -12244,7 +12586,7 @@ function drawFiltered(kind,weights,lv,keepUR){
   const f=kind.filter,owned=ownedHistoricalStages(save.keys),fits=p=>!f.test||f.test(p),tries=f.test||f.age?9000:60000;
   for(let tier=rollCardTier(weights);tier>=0;tier--){
     if(tier===4||tier===3&&Math.random()<.05){ // famous people who fit the pack
-      const pool=HISTORICAL_ROWS.filter(row=>f.countries?f.countries.includes(row[11]):filterAccepts({...f,profiles:null,places:null},identityOf(row[0])));
+      const pool=HISTORICAL_ROWS.filter(row=>filterAccepts(f.countries?f:{...f,profiles:null,places:null},identityOf(row[0])));
       for(let n=0;n<40&&pool.length;n++){
         const identity=identityOf(pool[Math.floor(Math.random()*pool.length)][0]);
         const p=snapshot(identity,filterAges(f,identity,false)[0]);
@@ -12260,10 +12602,10 @@ function drawFiltered(kind,weights,lv,keepUR){
         if(p.tier===tier&&fits(p)&&!owned.has(personKey(p)))return p;
       }
     }
-    if(tier===4&&keepUR)return drawPityUR(owned,null,p=>filterAccepts(f,p)&&fits(p)&&(!f.age||p.age>=f.age[0]&&p.age<=f.age[1]));
+    if(tier===4&&keepUR){const person=drawPityUR(owned,null,p=>personFitsPack(kind,p));if(person)return person;throw packSearchError();}
     if(!kind.weights.slice(0,tier).some(Boolean))break; // no lower tier is allowed in this pack
   }
-  return drawFromPack('base:1',save.drama,lv).person;
+  return filteredPackFallback(kind,owned);
 }
 // a new player who still has no R after the second pack quietly gets +20% R per pack, until the first R or better;
 // the same for SR, +2% per pack, until the first SR or better
@@ -12286,9 +12628,9 @@ function drawPityUR(owned,groups=null,accepts=()=>true){
     if(owned.has(personKey(person)))continue;
     if(person.tier!==4)continue;
     if((!groups||groups.includes(birthGroup(person)))&&accepts(person))return person;
-    fallback??=person;
+
   }
-  return fallback??drawPerson(11451419198);
+  return null;
 }
 // Store misses as an integer. -1 permanently closes the first-UR bonus.
 function urPityWeights(weights,lv){
@@ -12316,7 +12658,7 @@ function pityAfterPack(people){
     if(save.draws>=2)p.boost=Math.min(cap,(p.boost??0)+step);
   }
 }
-function drawFromPack(key,state=save.drama,lv=save.level.lv){
+function drawFromPackUnchecked(key,state=save.drama,lv=save.level.lv){
   const kind=packKind(key);
   if(kind.famous)return {person:drawFamousPack(kind),queue:state.queue.slice()};
   const baseWeights=pityWeights(kind.weights),weights=urPityWeights(baseWeights,lv);
@@ -12324,9 +12666,10 @@ function drawFromPack(key,state=save.drama,lv=save.level.lv){
   if(kind.filter)return {person:availableWish(drawFiltered(kind,weights,lv,keepUR),new Set(save.wishHistory)),queue:state.queue.slice()};
   const recentNames=new Set(save.keys.slice(-99).map(item=>identityOf(Number(item.split(':')[0])).name));
   if(!save.draws&&!save.keys.length){ // a new player's very first card is always an N
-    for(let i=0;i<12;i++){const first=drawDramaticPack(state,save.wishHistory,[1,0,0,0,0],recentNames,new Set(),kind.groups);if(first.person.tier===0)return first;}
+    for(let i=0;i<12;i++){const first=drawDramaticPack(state,save.wishHistory,[1,0,0,0,0],recentNames,new Set(),kind.groups);if(first?.person?.tier===0)return first;}
   }
   const got=drawDramaticPack(state,save.wishHistory,weights,recentNames,ownedHistoricalStages(save.keys),kind.groups,keepUR);
+  if(!got?.person)throw packSearchError();
   if(got.person.tier===4&&Math.random()<.05){ // now and then a UR is one of the two prehistoric look-alikes
     const choices=[];
     for(const id of [1635859085,4469487301]){
@@ -12449,9 +12792,9 @@ function namesake(name){
         if(p.tier===tier&&!save.keys.includes(personKey(p)))return p;
       }
     }
-    if(tier===4&&weights!==NAME_PACK_WEIGHTS)return drawPityUR(ownedHistoricalStages(save.keys),null,p=>want.has(p.profile));
+    if(tier===4&&weights!==NAME_PACK_WEIGHTS){const who=drawPityUR(ownedHistoricalStages(save.keys),null,p=>want.has(p.profile));if(who)return who;throw packSearchError();}
   }
-  return drawFromPack('base:1').person;
+  throw packSearchError();
 }
 // Asks for the name before the pack can be torn. Returns true while the pack is still waiting for it.
 function needsPastName(){
@@ -12472,8 +12815,10 @@ function parkPending(){ // set the pre-drawn pack aside, untouched, until the pl
 }
 function createPending(){
   if(pending&&(save.pending?.pack??'base:1')!==save.currentPack)parkPending();
+  if(pending&&!pendingPackFits(pending,save.pending)){pending=null;save.pending=null;}
   if(pending)return;
-  const parked=save.parked?.[save.currentPack];
+  let parked=save.parked?.[save.currentPack];
+  if(parked&&!pendingPackFits(loadPerson(parked.cards[0]),parked)){delete save.parked[save.currentPack];parked=null;}
   if(parked){
     delete save.parked[save.currentPack];
     save.pending=parked;pending=savedPending();if(parked.name)pastName=parked.name;storeSave();counters();return;
@@ -12488,14 +12833,13 @@ function createPending(){
     save.pending={cards:[personKey(pending)],queue:save.drama.queue.slice(),wishId:pending.wishId,pack:save.currentPack,name:pastName,rest:[]};
     storeSave();counters();return;
   }
-  let next=drawFromPack(save.currentPack);
+  const next=drawFromPack(save.currentPack);
+  const rest=drawPackRest(next.person,next.queue,save.currentPack);
   pending=next.person;
-  save.pending={cards:[personKey(pending)],queue:next.queue,wishId:pending.wishId,pack:save.currentPack};
-  if(namePackKind()==='namesake')save.pending.name=pastName;
-  save.pending.rest=drawPackRest(pending,next.queue,save.currentPack);
-  storeSave();
-  counters();
+  save.pending={cards:[personKey(pending)],queue:next.queue,wishId:pending.wishId,pack:save.currentPack,rest};
+  storeSave();counters();
 }
+
 function cancelTearFrame(){
   if(tearFrame)cancelAnimationFrame(tearFrame);
   tearFrame=0;
@@ -12631,7 +12975,7 @@ function animateTear(){
     tearFrame=0;
     opening=false;
     finishPack();
-    }catch(e){console.warn('Pack animation interrupted',e);recoverPackInput();}
+    }catch(e){console.warn('Pack animation interrupted',e);recoverPackInput(e);}
   }
   tearFrame=requestAnimationFrame(animate);
 }
@@ -12661,14 +13005,16 @@ function prepareNext(){
   setTear(0);
   if(!mobileRender)pouch.focus({preventScroll:true});
 }
-function recoverPackInput(){
+function recoverPackInput(error=null){
   stopBaseBatch();
   cancelTearFrame();opening=false;clickBlocked=false;
   if(grip){try{clearGrip();}catch{grip=null;}}
   stage.classList.remove('opening');pack3d.flyStart=0;pouch.removeAttribute('aria-busy');
   try{setTear(0);}catch(e){console.warn('Pack visual recovery interrupted',e);}
+  if(error?.code==='PACK_SEARCH_EXHAUSTED')openDialog('暂未找到匹配角色','<p>'+safe(error.message)+'</p>');
 }
 function collectPendingPack(batch=false){
+  if(!pendingPackFits(pending,save.pending))throw packSearchError();
   let person=pending;
   revealQueue=[];
   const packKey=save.pending?.pack??save.currentPack,total=packCards(packKey);
@@ -12710,7 +13056,7 @@ function finishPack(){
     try{setTear(0);}catch(e){console.warn('Pack reset interrupted',e);}
     try{
       if(batchOpening)showBatchCard(person);else renderPerson(person,'home',true);
-    }catch(e){console.warn('Card presentation interrupted',e);recoverPackInput();}
+    }catch(e){console.warn('Card presentation interrupted',e);recoverPackInput(e);}
   },motion.matches?45:470);
   try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
 }
@@ -12725,78 +13071,73 @@ function clearBatchPlayback(){
 function stopBaseBatch(){
   clearBatchPlayback();
   batchOpening=false;
+  batchPackKey=null;batchName='';
   baseBatchButton.disabled=false;
+  batchStopButton.hidden=true;
   card.inert=false;
   byId('favoriteButton').disabled=false;
   if(screen==='result'&&resultSource==='batch'){
+    // The whole opened pack is already owned; keep its remaining cards viewable.
+    if(revealQueue.length){resultSource='home';updateAgain('home');}
     ctaRow.hidden=false;
     ctaRow.classList.remove('waiting');
+    shownFromSave();renderLevel();
   }
+  updateBaseBatchButton();
 }
-function batchVisualFinished(cue,quick=false){
-  if(batchCue!==cue||!batchOpening)return;
-  cue.visualFinished=true;
-  cue.quick=quick;
-  if(!cue.waiting&&!document.hidden){
-    // Give a muted card time to read when there is no audio clock to follow.
-    batchTimer=setTimeout(advanceBaseBatch,quick?520:0);
-  }
-}
-function waitForBatchCue(cue){
-  if(batchCue!==cue||!batchOpening||!cue.finished||cue.context.state!=='running')return;
-  const {context}=cue;
-  cue.waiting=true;
-  const stopWatching=()=>{
-    context.removeEventListener('statechange',onState);
-    cue.unlisten=null;
-  };
-  const onState=()=>{
-    if(document.hidden||context.state==='running')return;
-    stopWatching();
-    cue.waiting=false;
-    if(cue.visualFinished)batchVisualFinished(cue,cue.quick);
-  };
-  cue.unlisten=stopWatching;
-  context.addEventListener('statechange',onState);
-  cue.finished.then(()=>{
-    if(batchCue!==cue||!cue.waiting)return;
-    stopWatching();cue.waiting=false;
-    advanceBaseBatch();
-  });
-}
+// Batch timing is independent of sound and audio-device state.
+function batchVisualFinished(cue,quick=false){}
+function waitForBatchCue(cue){}
 function presentBatchCard(person){
   clearBatchPlayback();
   batchCue={sources:[],end:0,finished:null,visualFinished:false,waiting:false};
   renderPerson(person,'batch',true,batchCue);
+  batchStopButton.hidden=!batchOpening;
+  if(!batchOpening)return;
+  const duration=person.tier===0?160:person.tier===1?1100:person.tier===2?1600:
+    motion.matches?1400:[0,0,0,9000,10800][person.tier];
+  batchTimer=setTimeout(advanceBaseBatch,duration);
 }
 function showBatchCard(person){
   checkTrophies();
-  batchOpening=(save.packs[BASIC_PACK]??0)>0;
+  batchOpening=revealQueue.length>0||(save.packs[batchPackKey]??0)>0;
   presentBatchCard(person);
-  if(!batchOpening)baseBatchButton.disabled=false;
+  if(!batchOpening){baseBatchButton.disabled=false;batchStopButton.hidden=true;}
 }
 function advanceBaseBatch(){
   batchTimer=0;
   if(!batchOpening||screen!=='result'||document.hidden)return;
-  if(save.currentPack!==BASIC_PACK||!hasPack()){stopBaseBatch();return;}
   try{
+    // Drain this pack's cards before consuming another pack, even if currentPack changed.
+    if(revealQueue.length){showBatchCard(revealQueue.shift());return;}
+    if(save.currentPack!==batchPackKey||!hasPack()){stopBaseBatch();return;}
+    if(batchName)pastName=batchName;
     createPending();
-    if(!pending||save.pending?.pack!==BASIC_PACK){stopBaseBatch();return;}
+    if(!pending||save.pending?.pack!==batchPackKey){stopBaseBatch();return;}
     const person=collectPendingPack(true);
     pending=null;
     showBatchCard(person);
   }catch(e){
     console.warn('Batch draw interrupted',e);
-    pending=savedPending();
-    recoverPackInput();
+    pending=savedPending();recoverPackInput(e);
   }
 }
 baseBatchButton.addEventListener('click',()=>{
   if(batchOpening||opening||swapping||grip||chestBusy||dialog.open||
       !levelDialog.hidden||screen!=='home'||!canBatchOpen())return;
-  batchOpening=true;baseBatchButton.disabled=true;
+  if(needsPastName())return;
+  batchPackKey=save.currentPack;
+  batchName=save.pending?.name||pastName||'';
+  batchOpening=true;baseBatchButton.disabled=true;batchStopButton.hidden=false;
+  baseBatchButton.hidden=true;positionBatchStop();
   try{dismissGuide();cancelTearFrame();createPending();animateTear();}
-  catch(e){console.warn('Batch opening interrupted',e);recoverPackInput();}
+  catch(e){console.warn('Batch opening interrupted',e);recoverPackInput(e);}
+});
+batchStopButton.addEventListener('click',()=>{
+  // Before a pack is collected, cancel the tear; after collection, finish showing it.
+  const tearing=screen==='home'&&save.pending!==null;
+  stopBaseBatch();
+  if(tearing)recoverPackInput();
 });
 document.addEventListener('visibilitychange',()=>{
   if(!batchOpening||screen!=='result'||resultSource!=='batch'||!viewed)return;
@@ -14218,6 +14559,35 @@ document.addEventListener('keydown',event=>{if(event.key==='Tab')document.body.c
   for(const event of ['touchstart','touchmove'])document.addEventListener(event,e=>{if(e.touches.length>1)stopDefault(e);},{capture:true,passive:false});
 }
 
+
+/* Local, portable save backup. */
+byId('backupButton').addEventListener('click',()=>{
+  sfx('nav');
+  openDialog('存档',`<p>导出当前进度为本地 JSON 文件，之后可在这里导入恢复。</p><div class="share-actions"><button type="button" class="claim" id="exportBackup">导出存档</button><button type="button" class="claim" id="importBackup">导入存档</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden><p id="backupStatus" role="status"></p>`);
+  byId('exportBackup').onclick=()=>{
+    const data={format:'100b-offline-save',version:1,exportedAt:new Date().toISOString(),[STORE]:JSON.stringify(save),[LANG_KEY]:LANG};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='100-billion-save-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    byId('backupStatus').textContent='已发起下载，请保留下载的 JSON 文件。';
+  };
+  byId('importBackup').onclick=()=>byId('backupFile').click();
+  byId('backupFile').onchange=async event=>{
+    const file=event.target.files[0];if(!file)return;
+    try{
+      if(file.size>20*1024*1024)throw Error('文件过大');
+      let data=JSON.parse(await file.text());
+      if(typeof data==='string')data=JSON.parse(data);
+      const raw=typeof data?.[STORE]==='string'?JSON.parse(data[STORE]):data;
+      if(!raw||!Array.isArray(raw.keys)||!raw.keys.every(validKey)||!Number.isSafeInteger(raw.draws)||raw.draws<0)throw Error('不是有效的游戏存档');
+      if(!confirm('导入会替换当前进度。建议先导出当前存档。继续导入？'))return;
+      const before=localStorage.getItem(STORE);
+      if(before!==null)localStorage.setItem(STORE+'-before-import',before);
+      localStorage.setItem(STORE,JSON.stringify(raw));
+      location.reload();
+    }catch(error){byId('backupStatus').textContent='导入失败：'+error.message;}
+  };
+});
+
 /* ---------- the language button and switching ---------- */
 const paintLangButton=()=>{byId('langButton').innerHTML=LANG_ICON+`<span>${LANGS.find(([c])=>c===LANG)?.[1]??''}</span>`;};
 const paintAboutButton=()=>{
@@ -14227,6 +14597,7 @@ const paintAboutButton=()=>{
 };
 Object.assign(I18N.en.words,{'关于':'About','隐私政策':'Privacy policy','联系':'Contact'});
 document.addEventListener('langchange',paintLangButton);
+document.addEventListener('langchange',updateBaseBatchButton);
 document.addEventListener('langchange',paintAboutButton);
 function showAbout(){
   openDialog('关于',`<nav class="about-links">
@@ -14318,6 +14689,6 @@ window.requestIdleCallback?.(prepareCardBackArt);
 
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"00e482a452384b7e87a6519108788a35","r":1,"spa":2}' crossorigin="anonymous"></script>
+
 </body>
 </html>
